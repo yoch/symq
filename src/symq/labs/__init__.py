@@ -49,6 +49,7 @@ opt-in ``symq.experimental`` core; nothing outside ``symq.labs`` depends on them
 | ``anchored_kraus`` | symbolic anchored branch obligations for sign/hybrid XOR loaders (research pilot) |
 | ``anchored_stream`` | early leakage checks, deterministic event elimination and dead-slot collection |
 | ``kraus_graph`` | shared Boolean DAG and watchdog-bounded SAT algebra for research obligations |
+| ``canonical_encoding`` | opt-in constant folding, sorted controls and k-ary AND in the SAT miter (default unchanged) |
 | ``nonlinear_phase_bits`` | source-bound aggregate dyadic phase certificates on nonlinear signature fibres |
 | ``affine_table`` | wide correlated target images, parity equations and source-bound streaming XOR-table proof |
 | ``phase_discovery`` | fixed-dictionary source-bound phase certificate discovery with exact counterexamples |
