@@ -310,3 +310,30 @@ def test_paired_benchmark_records_labels_and_applies_the_stop_rule():
          "prepass": [{"outcome": "different", "seconds": 0.1, "answered_by": "bit-parallel"}]}]}
     assert rp.decision(censored)["sat"]["rescued"] == 1
     assert rp.decision(censored)["sat"]["adopt"] is False
+
+
+def test_the_recorded_run_and_its_published_page_agree():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from benchmarks import refutation_prepass as rp
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-29" / "refutation-prepass.json"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(record_path.read_bytes()).hexdigest() == sums[record_path.name]
+    record = json.loads(record_path.read_text("utf-8"))
+    assert record["receipt"]["git_dirty"] is False
+    assert record["configuration"]["repetitions"] == 15
+    assert record["configuration"]["stop_rule"] == rp.STOP_RULE
+    text = (evidence / "2026-11-29-refutation-prepass.md").read_text("utf-8")
+
+    def block(name):
+        start = f"<!-- refutation-prepass:{name} -->\n"
+        return text.split(start, 1)[1].split(f"<!-- /refutation-prepass:{name} -->", 1)[0].strip()
+
+    assert block("summary") == rp.evidence(record).strip()
+    assert block("tables") == rp.report(record).strip()
+    assert not any(entry["adopt"] for entry in rp.decision(record).values())

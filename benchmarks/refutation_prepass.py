@@ -175,6 +175,45 @@ def report(record: dict) -> str:
     return "\n".join(lines)
 
 
+def evidence(record: dict) -> str:
+    """The summary block of the R1 evidence page, derived from a record (checked by the tests)."""
+    lines = []
+    for engine, d in decision(record).items():
+        cells = [c for c in record["cells"] if c["engine"] == engine]
+        different = [c for c in cells if c["expected"] == "different"]
+        rare = [c for c in different if c["kind"] == "rare"]
+
+        def always(group):
+            return sum(all(t["answered_by"] == "bit-parallel" for t in c["prepass"])
+                       for c in group)
+
+        lines.append(f"- `{engine}`: the pre-pass refuted {always(different)} of "
+                     f"{len(different)} different pairs on every trial ({always(rare)} of "
+                     f"{len(rare)} rare-difference mutants); {d['rescued']} pairs the engine "
+                     "alone could not decide within budget were rescued.")
+        failed = []
+        if d["different_median_ratio"] is None or (
+                d["different_median_ratio"] > STOP_RULE["different_median_ratio_max"]):
+            failed.append("different-pair median")
+        if d["equivalent_median_ratio"] is None or (
+                d["equivalent_median_ratio"] > STOP_RULE["equivalent_median_ratio_max"]):
+            failed.append("equivalent-pair median")
+        if d["equivalent_worst_ratio"] is None or (
+                d["equivalent_worst_ratio"] > STOP_RULE["equivalent_worst_ratio_max"]):
+            failed.append("equivalent-pair worst case")
+        worst = max(((cell_summary(c)["ratio"], c) for c in cells
+                     if c["expected"] == "equivalent" and cell_summary(c)["ratio"] is not None),
+                    key=lambda item: item[0], default=(None, None))[1]
+        detail = ""
+        if worst is not None:
+            s = cell_summary(worst)
+            detail = (f"; worst equivalent pair `{worst['id']}`: {_ms(s['alone'])} ms alone, "
+                      f"{_ms(s['prepass'])} ms with the pre-pass")
+        lines.append(f"  - stop rule: {'adopt' if d['adopt'] else 'do not adopt'}"
+                     + (f" (fails: {', '.join(failed)})" if failed else "") + detail + ".")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repetitions", type=int, default=15)
@@ -185,9 +224,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--engines", nargs="+", choices=ENGINES, default=list(ENGINES))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--evidence", type=Path)
     args = parser.parse_args(argv)
     if args.report is not None:
         print(report(json.loads(args.report.read_text("utf-8"))))
+        return 0
+    if args.evidence is not None:
+        print(evidence(json.loads(args.evidence.read_text("utf-8"))))
         return 0
     if args.repetitions < 1 or args.seconds <= 0 or args.lanes < 1:
         parser.error("repetitions, seconds and lanes must be positive")

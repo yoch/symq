@@ -67,5 +67,6 @@ then decided by the complete engine, never by the pre-pass.
 `python -m benchmarks.refutation_prepass` runs each engine alone and with the pre-pass, on the
 development pairs of `benchmarks.perf_families`, in paired, order-randomized repetitions. Every
 decisive verdict is checked against its frozen label. The script applies the roadmap's
-predeclared stop rule, per engine. The recorded run and its decision are in the evidence page
-of lot R1. Nothing here changes a default or a public API.
+predeclared stop rule, per engine. The recorded run and its decision are in the
+[evidence page of lot R1](../evidence/2026-11-29-refutation-prepass.md): the stop rule
+rejects adoption for both engines. Nothing here changes a default or a public API.
