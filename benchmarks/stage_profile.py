@@ -326,6 +326,46 @@ def report(record: dict) -> str:
     return "\n".join(lines)
 
 
+def _range(values: list[float]) -> str:
+    return f"{statistics.median(values):.3f} (range {min(values):.3f}–{max(values):.3f})"
+
+
+def evidence(record: dict) -> str:
+    """The summary block of the evidence page, derived from a record (checked by the tests)."""
+    lines = []
+    for engine in record["configuration"]["engines"]:
+        cells = [cell for cell in record["cells"] if cell["engine"] == engine]
+        summaries = [(cell, summarize(cell)) for cell in cells]
+        classes: dict[str, int] = {}
+        for cell, summary in summaries:
+            name = dominant(cell, summary)
+            classes[name] = classes.get(name, 0) + 1
+        ratios = [s["staged_total"] / s["public"] for _, s in summaries
+                  if s["staged_total"] and s["public"]]
+        counts = ", ".join(f"{name} {count}" for name, count in sorted(classes.items()))
+        lines.append(f"- `{engine}`: {len(cells)} cells; dominant stage: {counts}; "
+                     f"staged/public median ratio {_range(ratios)}.")
+        if engine == "sat":
+            decided = [(c, s) for c, s in summaries if s["shares"]]
+            front = [sum(s["stages"][k] or 0.0 for k in ("validate", "encode", "load"))
+                     for _, s in decided]
+            solve = [s["stages"]["solve"] or 0.0 for _, s in decided]
+            equivalent = [(c, s) for c, s in decided if c["expected"] == "equivalent"]
+            searched = sum(dominant(c, s) == "search" for c, s in equivalent)
+            lines.append(f"  - validation + encoding + loading: median {_ms(statistics.median(front))} ms, "
+                         f"maximum {_ms(max(front))} ms; search: {_ms(min(solve))} to "
+                         f"{_ms(max(solve))} ms.")
+            lines.append(f"  - equivalent pairs whose time is dominated by search: "
+                         f"{searched} of {len(equivalent)}.")
+        censored = sorted(cell["id"] for cell, s in summaries if not s["shares"])
+        reasons = sorted({t.get("stage") for cell in cells for t in cell["staged"] + cell["public"]
+                          if t["outcome"] not in ("equivalent", "different")} - {None})
+        if censored:
+            lines.append(f"  - censored on every trial ({', '.join(reasons)} limit): "
+                         + ", ".join(f"`{name}`" for name in censored) + ".")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", choices=("families", "comparative", "all"), default="all")
@@ -337,11 +377,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--engines", nargs="+", choices=ENGINES, default=list(ENGINES))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--report", type=Path, help="print the tables of a recorded run")
+    parser.add_argument("--evidence", type=Path,
+                        help="print the summary block of the evidence page for a recorded run")
     parser.add_argument("--allow-holdout", action="store_true",
                         help="required to time the frozen holdout partition")
     args = parser.parse_args(argv)
     if args.report is not None:
         print(report(json.loads(args.report.read_text("utf-8"))))
+        return 0
+    if args.evidence is not None:
+        print(evidence(json.loads(args.evidence.read_text("utf-8"))))
         return 0
     if args.partition == "holdout" and not args.allow_holdout:
         parser.error("the holdout partition is frozen; pass --allow-holdout only in a "
