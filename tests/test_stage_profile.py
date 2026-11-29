@@ -162,9 +162,9 @@ def _block(text: str, name: str) -> str:
 def test_the_recorded_profile_matches_its_checksum_and_names_a_clean_build():
     import hashlib
 
-    line = (RECORD.parent / "SHA256SUMS").read_text("utf-8").split()
-    assert line[1] == RECORD.name
-    assert hashlib.sha256(RECORD.read_bytes()).hexdigest() == line[0]
+    sums = dict(reversed(line.split()) for line in
+                (RECORD.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(RECORD.read_bytes()).hexdigest() == sums[RECORD.name]
     record = json.loads(RECORD.read_text("utf-8"))
     assert record["receipt"]["git_dirty"] is False and record["receipt"]["git_commit"]
     assert record["configuration"]["partition"] == "development"
