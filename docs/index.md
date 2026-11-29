@@ -125,6 +125,8 @@ workloads, not general performance.
   speedup or holdout claim.
 - [Comparative development pilot (1 Nov 2026)](evidence/comparative-pilot-2026-11-01.md):
   SymQ against MQT QCEC and an independent Kraus oracle on 13 public development cases
+- [Stage profile of the SAT miter and the native ZDD check (29 Nov 2026)](evidence/2026-11-29-stage-profile.md):
+  which stage dominates on 45 development pairs; SAT time is search, not encoding; no speedup claim
 - Research checkpoints of 2 Nov 2026:
   [affine target tables](evidence/affine-target-table-2026-11-02.md),
   [nonlinear phase bits](evidence/nonlinear-phase-bits-2026-11-02.md),

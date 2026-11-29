@@ -147,3 +147,33 @@ def test_one_repetition_records_every_trial_and_reports():
         stage_profile.run(source="families", partition="development", repetitions=1,
                           seconds=1.0, max_nodes=10, seed=0, engines=("sat",),
                           only=("no-such-pair",), progress=False)
+
+
+EVIDENCE = stage_profile.perf_families.ROOT / "docs" / "evidence"
+RECORD = EVIDENCE / "data" / "2026-11-29" / "stage-profile.json"
+PAGE = EVIDENCE / "2026-11-29-stage-profile.md"
+
+
+def _block(text: str, name: str) -> str:
+    start, end = f"<!-- stage-profile:{name} -->\n", f"<!-- /stage-profile:{name} -->"
+    return text.split(start, 1)[1].split(end, 1)[0].strip()
+
+
+def test_the_recorded_profile_matches_its_checksum_and_names_a_clean_build():
+    import hashlib
+
+    line = (RECORD.parent / "SHA256SUMS").read_text("utf-8").split()
+    assert line[1] == RECORD.name
+    assert hashlib.sha256(RECORD.read_bytes()).hexdigest() == line[0]
+    record = json.loads(RECORD.read_text("utf-8"))
+    assert record["receipt"]["git_dirty"] is False and record["receipt"]["git_commit"]
+    assert record["configuration"]["partition"] == "development"
+    assert record["configuration"]["repetitions"] == 15
+    assert all(len(c["staged"]) == len(c["public"]) == 15 for c in record["cells"])
+
+
+def test_the_published_summary_and_tables_are_regenerated_from_the_record():
+    record = json.loads(RECORD.read_text("utf-8"))
+    text = PAGE.read_text("utf-8")
+    assert _block(text, "summary") == stage_profile.evidence(record).strip()
+    assert _block(text, "tables") == stage_profile.report(record).strip()
