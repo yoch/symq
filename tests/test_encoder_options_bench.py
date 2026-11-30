@@ -85,3 +85,33 @@ def test_the_declared_cases_read_only_development_corpora():
     assert qcec and all(case.build()[3]["split"] == "dev" for case in qcec[:2])
     families = {case.family for case in cases}
     assert {"adder", "mcx-cascade", "mcx-random", "mcx-ladder", "gf2n", "qcec-dev"} <= families
+
+
+def test_the_recorded_run_and_its_published_page_agree():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from benchmarks import encoder_options
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-29-encoder-options" / "encoder-options.json.gz"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(record_path.read_bytes()).hexdigest() == sums[record_path.name]
+    record = encoder_options.load_record(record_path)
+    text = json.dumps(record)
+    assert '": "/' not in text and "/home/" not in text and "/tmp/" not in text
+    assert record["receipt"]["git_dirty"] is False and record["repetitions"] == 15
+    assert all(c["verdict"] == c["expected"] for c in record["cases"] if c["expected"])
+    page = (evidence / "2026-11-29-encoder-options.md").read_text("utf-8")
+
+    def block(name):
+        start = f"<!-- encoder-options:{name} -->\n"
+        return page.split(start, 1)[1].split(f"<!-- /encoder-options:{name} -->", 1)[0].strip()
+
+    assert block("decision") == (encoder_options.decision_table(record) + "\n\n"
+                                 + encoder_options.effects_table(record)).strip()
+    assert block("sizes") == encoder_options.size_table(record).strip()
+    assert all(row["stop_rule_reading"] == "does not meet"
+               for arm, row in record["summary"].items() if arm != "default")

@@ -97,9 +97,11 @@ decide within seconds (GF(2^8) multipliers, the two largest random MCX lists) ar
 declared slow and run only with `--include-slow`; an undecided trial is recorded
 as `inconclusive` and enters no ratio.
 
-**No performance claim is made.** Only one-repetition smoke runs have been
-executed, on a shared machine. Adoption follows the plan's stop rule (median
-end-to-end gain of at least 20 %, no instance more than 10 % slower), measured on
-a quiet machine, and any change of default is a separate maintainer decision.
+**No performance claim is made.** The plan's stop rule is a median end-to-end gain of at
+least 20 % with no instance more than 10 % slower. A 15-repetition run on a quiet machine is
+recorded in the [evidence page](../evidence/2026-11-29-encoder-options.md): no switch
+combination meets that rule. Gains are large but confined to the shapes each switch targets,
+and slowdowns appear where the CNF barely changes. Any change of default would be a separate
+maintainer decision.
 This work touches the same encoding as the in-encoding caps of
 [#193](https://github.com/yoch/symq/issues/193), which it does not change.
