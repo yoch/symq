@@ -802,27 +802,42 @@ static int product_rec(Manager *m, uint32_t left, uint32_t right, uint32_t *out)
     }
     ll = m->nodes[left].level;
     rl = m->nodes[right].level;
-    level = ll < rl ? ll : rl;
-    if (ll == level) {
+    /* PQ = P0Q0 + v(P0Q1 + P1Q0 + P1Q1), as in ``ZDDAlgebra.multiply``. On unequal levels the
+     * operand that does not test ``v`` has cofactors (itself, 0), so two of the three high
+     * products have a 0 operand, and both XORs a 0 operand. Those four calls return from the zero
+     * tests at their entry, before ``cache_get``, ``tick`` and ``mk``, and cannot fail; the other
+     * two products run in the same order (low first). Skipping the trivial calls, as ``xor_rec``
+     * does, therefore leaves results, node ids, the unique table, the cache, ``ticks`` and every
+     * allocation unchanged (tests/test_native_product_branches.py). */
+    if (ll == rl) {
+        level = ll;
         l0 = m->nodes[left].lo;
         l1 = m->nodes[left].hi;
-    } else {
-        l0 = left;
-        l1 = 0;
-    }
-    if (rl == level) {
         r0 = m->nodes[right].lo;
         r1 = m->nodes[right].hi;
+        if (product_rec(m, l0, r0, &low) < 0 || product_rec(m, l0, r1, &t1) < 0
+            || product_rec(m, l1, r0, &t2) < 0 || product_rec(m, l1, r1, &t3) < 0) {
+            return -1;
+        }
+        if (xor_rec(m, t1, t2, &t1) < 0 || xor_rec(m, t1, t3, &high) < 0) {
+            return -1;
+        }
+    } else if (ll < rl) {
+        /* Q = right does not test v: Q0 = right, Q1 = 0, so PQ = P0Q + v(P1Q). */
+        level = ll;
+        l0 = m->nodes[left].lo;
+        l1 = m->nodes[left].hi;
+        if (product_rec(m, l0, right, &low) < 0 || product_rec(m, l1, right, &high) < 0) {
+            return -1;
+        }
     } else {
-        r0 = right;
-        r1 = 0;
-    }
-    if (product_rec(m, l0, r0, &low) < 0 || product_rec(m, l0, r1, &t1) < 0
-        || product_rec(m, l1, r0, &t2) < 0 || product_rec(m, l1, r1, &t3) < 0) {
-        return -1;
-    }
-    if (xor_rec(m, t1, t2, &t1) < 0 || xor_rec(m, t1, t3, &high) < 0) {
-        return -1;
+        /* P = left does not test v: P0 = left, P1 = 0, so PQ = PQ0 + v(PQ1). */
+        level = rl;
+        r0 = m->nodes[right].lo;
+        r1 = m->nodes[right].hi;
+        if (product_rec(m, left, r0, &low) < 0 || product_rec(m, left, r1, &high) < 0) {
+            return -1;
+        }
     }
     if (mk(m, level, low, high, out) < 0) {
         return -1;
