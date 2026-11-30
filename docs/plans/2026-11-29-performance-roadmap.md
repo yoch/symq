@@ -280,6 +280,78 @@ holdout, with median regret no worse than either.
 - CI passing, semantic correctness, reproducibility and comparative performance are reported
   as separate claims.
 
+## Protocol amendment — 2026-11-30
+
+This amendment is declared, committed and pushed **before** any measurement of the lots it
+covers: S3, S4, Z1, Z2 and P1. The decisions already recorded for R1 and S2 stand and are not
+re-read under it.
+
+**Worst-case condition bounded by an A/A arm.** In lot S2's run, the `reference` arm emitted
+exactly the default CNF, yet 2 of its 46 case ratios exceeded 1.10. A fixed 1.10 worst-case bound
+is therefore within the measurement's own noise at 15 repetitions. From now on:
+
+- Every paired measurement of S3, S4, Z1 and P1 includes an A/A arm: the baseline run a second
+  time under another name, interleaved like the other arms.
+- A case counts as "slower" only if its ratio exceeds both 1.10 and the worst A/A case ratio of
+  the same run.
+- Median conditions are unchanged.
+
+**S3: the solve-dominated set is fixed now.** It is taken from the M0 record
+([#303](https://github.com/yoch/symq/pull/303)): the SAT cells of class `search` whose staged
+median is at least 50 ms. That gives eight cells:
+
+- `gf2n-impl-n6-equiv` and `gf2n-impl-n6-rare`;
+- the w20 and w32 `random-variant` pairs, `-equiv` and `-rare`;
+- `kmb-gf16-original-vs-tower` and `kmb-gf64-original-vs-tower`.
+
+The arms are in-process Glucose (`check_sat_equivalence`), isolated Glucose, isolated CaDiCaL,
+and A/A. The rule is: median ratio of the isolated arm to in-process Glucose ≤ 0.80 on that set,
+with the A/A-bounded worst case.
+
+**S4: cases and rule.** The archived pilot's ten cases cannot be reproduced exactly: their
+loaders lived only in the pilot script, and the generators have changed since. S4 therefore uses:
+
+- the 36 development pairs of `benchmarks/perf_families_manifest.json`;
+- the 9 classical comparative development cases.
+
+The rule is a geometric-mean gain of at least 1.2x, with the A/A-bounded worst case. A holdout
+run follows only if the development run meets the rule.
+
+**Z2: grid and recommendation rule.**
+
+- Grid: the lossless cache, and `cache_limit` at 2^16, 2^18, 2^20 and 2^22 entries.
+- Pairs: the development pairs and the comparative cases, in the default identity order, plus
+  `order="auto"` as information.
+- A limit L becomes a *recommended* default only if all three hold:
+  - median time ≤ 1.05x lossless;
+  - A/A-bounded worst case;
+  - at least 20 % lower peak RSS on the cases whose lossless cache grows beyond L.
+
+  Otherwise lossless stays recommended. The default itself remains the maintainer's decision.
+
+**P1: frozen policy and confirmatory rule.** The parameters below are chosen from the M0 and R1
+development records and frozen here:
+
+1. Run the bit-parallel pre-pass only if left plus right gates ≥ 150. This excludes the small
+   cells, where R1's overhead failed.
+2. Run `linear` if every gate has at most 2 qubits.
+3. Run `zdd-native` with `order="auto"`, `max_nodes=1_000_000` and at most 0.25 s.
+4. Run SAT on the remaining deadline.
+
+The whole call has a 5 s budget per pair, and every stage either decides with exact evidence or
+hands over. The baselines are SAT alone, `zdd-native` in identity order alone, and `zdd-native`
+with `order="auto"` alone.
+
+The regret of a pair is its time over the best of the four strategies, with censored trials
+counted at 5 s. P1 is adopted as a recommended opt-in only if both hold:
+
+- its maximum regret is strictly below each baseline's;
+- its median regret is no higher than any baseline's.
+
+A development run is informative only. The decision is a **single** run on the 27 frozen holdout
+pairs of `benchmarks/perf_families_manifest.json`, the first and only time they are timed for
+P1. It happens after the policy commit.
+
 ## Status — 2026-11-30
 
 Each implemented lot is a draft PR, not merged. Its outcome is a 15-repetition run on one idle
