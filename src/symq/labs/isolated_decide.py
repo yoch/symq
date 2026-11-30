@@ -167,9 +167,9 @@ def _decode_frame(raw: bytes, *, variables: int, want_proof: bool) -> dict:
         if proof is not None and (type(proof) is not list
                                   or any(type(line) is not str for line in proof)):
             raise _MalformedFrame("proof must be a list of strings")
-    elif status == "error":
-        if type(frame["code"]) is not str or frame["code"] not in protocol.ERROR_CODES:
-            raise _MalformedFrame("unknown worker error code")
+    elif status == "error" and (type(frame["code"]) is not str
+                                or frame["code"] not in protocol.ERROR_CODES):
+        raise _MalformedFrame("unknown worker error code")
     return frame
 
 
