@@ -169,7 +169,9 @@ def _differs(left: Circuit, right: Circuit) -> bool | None:
     verdict = check_sat_equivalence(left, right, budget=Budget(max_seconds=10.0))
     if verdict.outcome == "different":
         witness = verdict.witness
-        return witness is not None and left.run(witness) != right.run(witness)
+        if witness is not None and left.run(witness) != right.run(witness):
+            return True
+        return None  # a difference that does not replay is an engine fault, never a label
     if verdict.outcome == "equivalent":
         return False
     try:
@@ -180,7 +182,9 @@ def _differs(left: Circuit, right: Circuit) -> bool | None:
     if result.equivalent:
         return False
     witness = result.witness
-    return witness is not None and left.run(witness) != right.run(witness)
+    if witness is not None and left.run(witness) != right.run(witness):
+        return True
+    return None
 
 
 def _identifier(family: str, parameters: dict, mutation: dict | None) -> str:
