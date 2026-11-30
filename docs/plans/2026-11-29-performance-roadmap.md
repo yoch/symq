@@ -1,7 +1,8 @@
 # Performance roadmap from an external optimization review — 2026-11-29
 
 Reference: `yoch/symq` `main@4c7bb2ec99824f9c26c4add035ad1e5894fc14de` (0.5.0.dev0, ABI 6).
-This file is a plan; the status at the end says what is implemented (nothing yet).
+This file is a plan; the status at the end says which lots have a draft PR and what each
+measured. None is merged.
 Owner of final approval/merges: maintainer. All work goes through reviewable PRs.
 
 Source: an external review proposing SAT/EDA techniques (modern CDCL solvers, XOR reasoning,
@@ -279,11 +280,18 @@ holdout, with median regret no worse than either.
 - CI passing, semantic correctness, reproducibility and comparative performance are reported
   as separate claims.
 
-## Status — 2026-11-29
+## Status — 2026-11-30
 
-| Lot | Status |
-| --- | --- |
-| M0, R1, S2, S3, S4, C1, C2, Z1, Z2, P1 | Proposed; nothing implemented |
+Each implemented lot is a draft PR, not merged. Its outcome is a 15-repetition run on one idle
+machine, on development material only, read against the stop rule above.
+
+| Lot | Draft PR | Outcome |
+| --- | --- | --- |
+| M0 | [#303](https://github.com/yoch/symq/pull/303) | Families frozen: 36 development and 27 holdout pairs. On 45 development cells, SAT time is search on 37, and on all 17 equivalent pairs. Validation, encoding and loading together take at most 4.6 ms. `zdd-native` is sub-millisecond, or limited by one exploding diagram. |
+| R1 | [#304](https://github.com/yoch/symq/pull/304) (stacked on #303) | Stop rule **not met**. SAT refutes 23/24 different pairs, median ratio 0.145, but two millisecond-scale equivalent cells exceed the 1.10 worst-case bound. `zdd-native` fails all three conditions. A size-gated pre-pass is a new hypothesis for P1. |
+| S2 | [#306](https://github.com/yoch/symq/pull/306) | Stop rule **not met** by any of the eight combinations: median case ratio 0.975–1.028, with large but confined gains. The `reference` arm, which emits the identical CNF, itself has 2 of 46 cases above 1.10: the worst-case condition sits near the noise floor. |
+| C1 | [#305](https://github.com/yoch/symq/pull/305) | Stop rule **met**: median elaboration ratio 0.0378 over the 8 miter formulas, all 495 traces accepted by the unchanged kernel. |
+| S3, S4, C2, Z1, Z2, P1 | — | Proposed; not started. |
 
 Related open issues: #44, #46, #48, #167, #193, #210. This plan adds no code, no dependency and
 nothing from a private project.
