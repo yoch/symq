@@ -9,12 +9,19 @@ negative result is the outcome of this lot; the rule is not adjusted after the f
 
 ## Record and protocol
 
-- **Record:** [`data/2026-11-29-encoder-options/encoder-options.json.gz`](data/2026-11-29-encoder-options/encoder-options.json.gz)
-  (gzip-compressed JSON), with its SHA-256 in
+- **Record:** [`data/2026-11-29-encoder-options/encoder-options.json.gz`](data/2026-11-29-encoder-options/encoder-options.json.gz),
+  with its SHA-256 in
   [`data/2026-11-29-encoder-options/SHA256SUMS`](data/2026-11-29-encoder-options/SHA256SUMS).
+  - The run wrote indented JSON. It was then re-serialized with sorted keys, compact
+    separators and gzip (mtime 0) before being committed.
+  - The harness now writes that form directly for an `--output` path ending in `.gz`.
+  - The tables below are recomputed from the recorded samples, so they do not depend on key
+    order.
 - **Measured tree:** commit `6ee01dcd41a9ae05f2f876f01e9e22d7c6fd05fe`, clean, with native core
   ABI 6, python-sat 1.9.dev25 and CPython 3.13.18. The machine is that of the
   [stage profile](https://github.com/yoch/symq/pull/303) (4 CPUs, idle).
+- **Solver:** the record does not name it. On this installation `symq.sat`'s solver factory
+  selects `glucose42`. Later runs of the harness record the solver of every sample.
 - **Run:** 2026-11-29 23:51 to 2026-11-30 00:06 UTC, right after the R1 run, with no other
   process running.
 - **Command:** `python -m benchmarks.encoder_options --repetitions 15 --times --output encoder-options.json`.
@@ -45,29 +52,31 @@ must hold:
 ## Outcome
 
 The tables below are regenerated from the record by
-`benchmarks.encoder_options.decision_table` and `effects_table`.
+`benchmarks.encoder_options.decision_table` and `effects_table`. The `censored` column
+counts trials where an arm was inconclusive while `default` decided; such trials count as
+infinitely slower.
 
 <!-- encoder-options:decision -->
-| arm | cases | median of case ratios | min | max | cases > 1.10 | cases <= 0.80 | median clauses ratio | stop rule |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| fold | 46 | 0.997 | 0.426 | 1.321 | 3 | 7 | 1.000 | does not meet |
-| fold+kary | 46 | 0.990 | 0.071 | 1.531 | 6 | 11 | 0.988 | does not meet |
-| fold+sort | 46 | 1.021 | 0.289 | 1.352 | 7 | 10 | 1.000 | does not meet |
-| fold+sort+kary | 46 | 0.975 | 0.074 | 1.473 | 5 | 11 | 0.988 | does not meet |
-| kary | 46 | 0.999 | 0.070 | 1.465 | 7 | 8 | 0.993 | does not meet |
-| reference | 46 | 0.998 | 0.863 | 1.121 | 2 | 0 | 1.000 | does not meet |
-| sort | 46 | 1.028 | 0.295 | 1.397 | 9 | 6 | 1.000 | does not meet |
-| sort+kary | 46 | 1.011 | 0.073 | 1.523 | 6 | 8 | 0.993 | does not meet |
+| arm | cases | median of case ratios | min | max | cases > 1.10 | cases <= 0.80 | censored | median clauses ratio | stop rule |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| reference | 46 | 0.998 | 0.863 | 1.121 | 2 | 0 | 0 | 1.000 | does not meet |
+| kary | 46 | 0.999 | 0.070 | 1.465 | 7 | 8 | 0 | 0.993 | does not meet |
+| sort | 46 | 1.028 | 0.295 | 1.397 | 9 | 6 | 0 | 1.000 | does not meet |
+| sort+kary | 46 | 1.011 | 0.073 | 1.523 | 6 | 8 | 0 | 0.993 | does not meet |
+| fold | 46 | 0.997 | 0.426 | 1.321 | 3 | 7 | 0 | 1.000 | does not meet |
+| fold+kary | 46 | 0.990 | 0.071 | 1.531 | 6 | 11 | 0 | 0.988 | does not meet |
+| fold+sort | 46 | 1.021 | 0.289 | 1.352 | 7 | 10 | 0 | 1.000 | does not meet |
+| fold+sort+kary | 46 | 0.975 | 0.074 | 1.473 | 5 | 11 | 0 | 0.988 | does not meet |
 
 | arm | fastest cases (ratio, clauses ratio) | slowest cases (ratio, clauses ratio) |
 | --- | --- | --- |
+| kary | `mcx-random-12x60-retarget` 0.070 (0.61); `mcx-cascade-24-reversed-controls` 0.298 (0.36); `mcx-cascade-24-drop-control` 0.516 (0.64) | `qcec-dev-sym9_317-equiv` 1.465 (0.99); `adder-cuccaro-16-variant` 1.175 (0.99); `comparative-qcec-rd73-final-x-mutant` 1.149 (1.00) |
+| sort | `mcx-cascade-24-reversed-controls` 0.295 (0.15); `mcx-cascade-24-drop-control` 0.470 (0.27); `mcx-cascade-12-reversed-controls` 0.534 (0.25) | `qcec-dev-sym9_317-equiv` 1.397 (1.00); `adder-cuccaro-8-variant` 1.318 (1.00); `comparative-borrowed-dirty-roundtrip` 1.252 (1.00) |
+| sort+kary | `mcx-random-12x60-retarget` 0.073 (0.61); `mcx-cascade-24-reversed-controls` 0.295 (0.36); `mcx-cascade-24-drop-control` 0.531 (0.64) | `qcec-dev-sym9_317-equiv` 1.523 (0.99); `adder-cuccaro-16-variant` 1.212 (0.99); `qcec-dev-mod5adder_306-nonequiv` 1.124 (1.00) |
 | fold | `mcx-ladder-32-clean` 0.426 (0.22); `mcx-ladder-16-clean` 0.580 (0.23); `mcx-ladder-32-missing-uncompute` 0.611 (0.22) | `adder-cuccaro-8-carry0` 1.321 (0.94); `comparative-uncompute-nonlinear-missing-gate` 1.138 (1.00); `mcx-cascade-12-drop-control` 1.111 (1.00) |
 | fold+kary | `mcx-random-12x60-retarget` 0.071 (0.61); `mcx-cascade-24-reversed-controls` 0.291 (0.36); `mcx-ladder-32-clean` 0.494 (0.29) | `qcec-dev-sym9_317-equiv` 1.531 (0.99); `adder-cuccaro-8-carry0` 1.354 (0.94); `adder-cuccaro-16-variant` 1.181 (0.99) |
 | fold+sort | `mcx-cascade-24-reversed-controls` 0.289 (0.15); `mcx-ladder-32-clean` 0.491 (0.22); `mcx-cascade-24-drop-control` 0.501 (0.27) | `adder-cuccaro-8-variant` 1.352 (1.00); `qcec-dev-sym9_317-equiv` 1.338 (1.00); `adder-cuccaro-8-carry0` 1.281 (0.94) |
 | fold+sort+kary | `mcx-random-12x60-retarget` 0.074 (0.61); `mcx-cascade-24-reversed-controls` 0.301 (0.36); `mcx-ladder-32-clean` 0.526 (0.29) | `qcec-dev-sym9_317-equiv` 1.473 (0.99); `adder-cuccaro-8-carry0` 1.284 (0.94); `qcec-dev-rd84_313-nonequiv` 1.184 (1.00) |
-| kary | `mcx-random-12x60-retarget` 0.070 (0.61); `mcx-cascade-24-reversed-controls` 0.298 (0.36); `mcx-cascade-24-drop-control` 0.516 (0.64) | `qcec-dev-sym9_317-equiv` 1.465 (0.99); `adder-cuccaro-16-variant` 1.175 (0.99); `comparative-qcec-rd73-final-x-mutant` 1.149 (1.00) |
-| sort | `mcx-cascade-24-reversed-controls` 0.295 (0.15); `mcx-cascade-24-drop-control` 0.470 (0.27); `mcx-cascade-12-reversed-controls` 0.534 (0.25) | `qcec-dev-sym9_317-equiv` 1.397 (1.00); `adder-cuccaro-8-variant` 1.318 (1.00); `comparative-borrowed-dirty-roundtrip` 1.252 (1.00) |
-| sort+kary | `mcx-random-12x60-retarget` 0.073 (0.61); `mcx-cascade-24-reversed-controls` 0.295 (0.36); `mcx-cascade-24-drop-control` 0.531 (0.64) | `qcec-dev-sym9_317-equiv` 1.523 (0.99); `adder-cuccaro-16-variant` 1.212 (0.99); `qcec-dev-mod5adder_306-nonequiv` 1.124 (1.00) |
 <!-- /encoder-options:decision -->
 
 ## Reading the outcome
@@ -76,10 +85,21 @@ The tables below are regenerated from the record by
   unchanged by most options: identical or near-identical CNF sizes, see the size table.
   Consistently with the [stage profile](https://github.com/yoch/symq/pull/303), where search
   dominates and encoding is a few milliseconds, a smaller CNF buys nothing on those cases.
-- **Gains.** They are large and confined to the shapes each option targets:
-  - the k-ary AND on random MCX lists and wide cascades, down to a ratio of 0.070;
+- **Gains.** They are confined to the shapes each option targets. The block below summarizes
+  every case an option actually shrinks, a clauses ratio below 0.9:
+  - the k-ary AND on random MCX lists and wide cascades;
   - sorting on cascades with permuted controls;
   - folding constants on clean-ancilla ladders.
+
+  The single best k-ary ratio, 0.070, is one satisfiable pair, whose time to a witness depends
+  on search luck. Read the distribution, not that case.
+
+<!-- encoder-options:targeted -->
+- `kary`: 8 targeted cases, median ratio 0.615 (range 0.070–0.900; the best case is a different pair).
+- `sort`: 8 targeted cases, median ratio 0.653 (range 0.295–0.987; the best case is an equivalent pair).
+- `fold`: 6 targeted cases, median ratio 0.659 (range 0.426–0.764; the best case is an equivalent pair).
+<!-- /encoder-options:targeted -->
+
 - **Losses.** They occur mostly where the CNF size barely changes (clauses ratio 0.94–1.00).
   There, a different literal or clause order changes the solver's search.
 - **Noise floor.** The `reference` arm emits the same CNF as `default`, yet 2 of its 46 case

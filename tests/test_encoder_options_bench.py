@@ -113,5 +113,26 @@ def test_the_recorded_run_and_its_published_page_agree():
     assert block("decision") == (encoder_options.decision_table(record) + "\n\n"
                                  + encoder_options.effects_table(record)).strip()
     assert block("sizes") == encoder_options.size_table(record).strip()
+    assert block("targeted") == encoder_options.targeted_summary(record).strip()
     assert all(row["stop_rule_reading"] == "does not meet"
                for arm, row in record["summary"].items() if arm != "default")
+
+
+def test_a_censored_option_never_reads_as_meeting_the_rule():
+    def case(arm_outcome):
+        def samples(outcome, seconds):
+            return [{"repetition": 0, "outcome": outcome, "total_seconds": seconds}]
+        arms = [{"arm": arm, "variables": 1, "clauses": 1,
+                 "samples": samples("equivalent", 1.0) if arm != "kary"
+                 else samples(arm_outcome, 0.1)} for arm in bench.ARMS]
+        return {"id": "c", "verdict": "equivalent", "arms": arms}
+
+    _, summary = bench.derived({"cases": [case("inconclusive")]})
+    assert summary["kary"]["censored_where_default_decided"] == 1
+    assert summary["kary"]["stop_rule_reading"] == "does not meet"
+    _, fast = bench.derived({"cases": [case("equivalent")]})
+    assert fast["kary"]["stop_rule_reading"] == "meets"  # decided, 10x faster, nothing censored
+    assert "-" in bench.decision_table({"cases": [{"id": "c", "verdict": "equivalent", "arms": [
+        {"arm": arm, "variables": 1, "clauses": 1, "samples": [
+            {"repetition": 0, "outcome": "inconclusive", "total_seconds": 1.0}]}
+        for arm in bench.ARMS]}]})
