@@ -58,6 +58,7 @@ opt-in ``symq.experimental`` core; nothing outside ``symq.labs`` depends on them
 | ``lrat_rup`` | standalone stdlib-only positive-RUP LRAT kernel (not formally verified) |
 | ``lrat_export`` | untrusted fresh proof-logging SAT producer and bounded DRUP hint elaboration (watched literals and trimming; the previous scan kept for comparison) |
 | ``phase_proof_bundle`` | source-bound portable phase-proof export and solver-free consumption |
+| ``stream_proof_bundle`` | LRAT proofs of every UNSAT query of ``anchored_stream``'s SAT route, checked without a solver |
 | ``lrat_lean`` | data-only export to explicit typed clauses and Lean's verified LRAT theorem |
 | ``shared_table`` | shared wide tables and predicate address domains, routed to ``affine_table`` |
 | ``ancilla_inputs`` | clean-ancilla obligations with a dirty target or classical inputs, by exact reduction |
