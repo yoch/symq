@@ -72,3 +72,33 @@ def test_a_bounded_cache_gives_the_same_verdict_in_process():
     assert bounded["cache_capacity"] <= 1 << 10 < lossless["cache_capacity"]
     with pytest.raises(StopIteration):
         cp._pair("no-such-pair")
+
+
+def test_the_evidence_page_is_regenerated_from_its_checksummed_record():
+    import gzip
+    import hashlib
+    import json
+    from pathlib import Path
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-30-cache-pareto" / "cache-pareto.json.gz"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    packed = record_path.read_bytes()
+    assert hashlib.sha256(packed).hexdigest() == sums[record_path.name]
+    text = gzip.decompress(packed).decode("utf-8")
+    assert "/home/" not in text and "/tmp/" not in text and "/root" not in text
+    record = json.loads(text)
+    assert record["receipt"]["git_dirty"] is False
+    configuration = record["configuration"]
+    assert configuration["repetitions"] == 15 and configuration["orders"] == ["identity", "auto"]
+    assert configuration["grid"] == list(cp.GRID) and configuration["rule"] == cp.RULE
+    assert len({cell["id"] for cell in record["cells"]}) == 45
+    assert len(record["cells"]) == 45 * 2 * len(cp.arms())
+    assert all(len(cell["trials"]) == 15 for cell in record["cells"])
+    page = (evidence / "2026-11-30-cache-pareto.md").read_text("utf-8")
+    start, end = "<!-- cache-pareto:report -->\n", "<!-- /cache-pareto:report -->"
+    block = page.split(start, 1)[1].split(end, 1)[0].strip()
+    assert block == cp.report(record).strip()
+    for order in ("identity", "auto"):
+        assert not any(row["recommend"] for row in cp.decision(record, order)["arms"].values())
