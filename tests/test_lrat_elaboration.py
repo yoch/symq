@@ -597,3 +597,22 @@ def test_the_recorded_run_and_its_published_page_agree():
     assert block("summary") == lrat_elaboration.evidence(record).strip()
     assert block("table") == lrat_elaboration.table(record).strip()
     assert block("summary").endswith("met.") and "not met" not in block("summary")
+
+
+def test_the_report_survives_failed_trials_and_reads_the_rule_as_not_met():
+    import json
+    from pathlib import Path
+
+    from benchmarks import lrat_elaboration
+
+    path = (Path(__file__).resolve().parents[1] / "docs" / "evidence" / "data"
+            / "2026-11-30-lrat-elaboration" / "lrat-elaboration.json")
+    record = json.loads(path.read_text("utf-8"))
+    record["trials"].append({"case": "adder16", "method": "scan", "repetition": 99,
+                             "status": "inconclusive", "reason": "deadline"})
+    for row in record["summary"]:
+        if row["case"] == "adder16" and row["method"] == "watched":
+            row.pop("paired_ratio_to_scan", None)
+    text = lrat_elaboration.evidence(record)
+    assert "not met" in text and "without a complete pair" in text
+    assert lrat_elaboration.table(record)
