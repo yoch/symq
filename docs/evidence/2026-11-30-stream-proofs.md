@@ -16,8 +16,8 @@ lot: this page reports what the proofs cost, and **makes no performance claim**.
   - native core ABI 6, python-sat 1.9.dev25, CPython 3.13.18.
 
   The record also pins the SHA-256 of the harness and of the five modules on the proof path.
-- **Machine:** the one used for the [stage profile](2026-11-29-stage-profile.md), an Intel Xeon
-  at 2.10 GHz with 4 CPUs.
+- **Machine:** the one used for the other runs of the roadmap, an Intel Xeon at 2.10 GHz with
+  4 CPUs and 16 GiB.
 - **Run:** 2026-11-30, from 05:07:18 to 05:07:21 UTC; the timed trials took 3.0 s. It ran in a
   serial series after the Z2 run, with no other measurement or test running.
 - **Command:** `python -m benchmarks.stream_proofs --output stream-proofs.json`.
