@@ -13,7 +13,12 @@ protocol amendment), over the cells of every given split together:
 * the median gain, ``1 - median(head/base)``, is at least 5 %;
 * no cell is slower, where slower means a ratio above both 1.10 and the worst A/A ratio.
 
+    bash benchmarks/z1_rounds.sh HEAD_TREE BASE_TREE runs 15 5 dev synthetic
     python -m benchmarks.z1_decision --ab runs/r*/ab --aa runs/r*/aa --split dev --split synthetic
+
+``benchmarks/z1_rounds.sh`` runs ``python -m benchmarks.quick`` from the head tree in every arm;
+only ``PYTHONPATH`` changes, so both builds are timed by the same harness. Each round holds the
+three arms (base, head, and base again for the A/A side), in an order rotated every round.
 
 The A/A arm must cover exactly the A/B cells, and come from one baseline: both of its sides, and
 the ``base`` side of every A/B record, must carry the same source receipt.
