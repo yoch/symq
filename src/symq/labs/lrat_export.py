@@ -24,10 +24,12 @@ differential testing: each step reruns full passes over a database that never
 shrinks (deletions are validated but ignored) until a fixpoint, and keeps every
 unit it finds as a hint.
 
-Both methods refuse non-RUP additions, malformed lines, an addition after the
-final contradiction and a trace that never derives the empty clause
-(``NonRupProof``), and raise ``lrat_rup.ProofLimit`` on size, step, visit or
-time limits. Neither returns a checked proof: callers must run the kernel.
+Both methods refuse non-RUP additions, an addition after the final
+contradiction and a trace that never derives the empty clause (``NonRupProof``),
+refuse malformed lines (bad tokens, duplicate literals, out-of-range variables,
+non-ASCII text) with ``lrat_rup.InvalidProof``, and raise ``lrat_rup.ProofLimit``
+on size, step, visit or time limits. Neither returns a checked proof: callers
+must run the kernel.
 """
 from __future__ import annotations
 

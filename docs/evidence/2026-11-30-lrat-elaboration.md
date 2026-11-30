@@ -15,7 +15,9 @@ what a proof establishes.
   with its SHA-256 in [`data/2026-11-30-lrat-elaboration/SHA256SUMS`](data/2026-11-30-lrat-elaboration/SHA256SUMS).
 - **Measured tree:** commit `6fd1ba11b626f7530760f2e79332d076a506d9fb`, clean, native core ABI 6,
   python-sat 1.9.dev25, CPython 3.13.18. The record also pins the SHA-256 of `lrat_export.py`,
-  `lrat_rup.py` and the harness. It ran on the machine of the
+  `lrat_rup.py` and the harness, as they were at that commit. The harness gained its reporting
+  functions (`table`, `evidence`, `--report`) and later fixes after the run. Those changes only
+  read records, so its current hash differs from the recorded `harness_sha256`. It ran on the machine of the
   [stage profile](https://github.com/yoch/symq/pull/303) (4 CPUs, idle).
 - **Run:** 2026-11-30 from 00:06 to 00:34 UTC, right after the S2 run, with no other process
   running.

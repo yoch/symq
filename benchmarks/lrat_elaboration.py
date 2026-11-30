@@ -81,10 +81,11 @@ def build(family: str, size: int) -> tuple[str, dict]:
         "right_gates": len(right.gates)}
 
 
-def solve(cnf: str) -> tuple[bool, list[str], float]:
+def solve(cnf: str, limits: lrat_rup.Limits | None = None) -> tuple[bool, list[str], float]:
     from pysat.solvers import Glucose4
 
-    _, clauses = lrat_rup.parse_dimacs(cnf, lrat_rup.Meter(lrat_rup.Limits(max_seconds=600)))
+    bounds = lrat_rup.Limits(max_seconds=600) if limits is None else limits
+    _, clauses = lrat_rup.parse_dimacs(cnf, lrat_rup.Meter(bounds))
     solver = Glucose4(with_proof=True)
     try:
         for clause in clauses:
@@ -122,7 +123,8 @@ def trial(case: dict, method: str, repetition: int, limits: lrat_rup.Limits) -> 
                                   expected_cnf_sha256=case["cnf_sha256"], limits=limits)
     row.update(
         check_seconds=time.perf_counter() - started, kernel_status=checked["status"],
-        status="ok" if checked["status"] == "verified_unsat" else "kernel_rejected",
+        status=("ok" if checked["status"] == "verified_unsat" else
+                "inconclusive" if checked["status"] == "inconclusive" else "kernel_rejected"),
         steps=checked["steps"], kernel_visits=checked["visits"], bytes=report["bytes"],
         lrat_sha256=hashlib.sha256(report["lrat"].encode("ascii")).hexdigest(),
         elaboration_visits=report["visits"], process_peak_rss_bytes=peak_rss(),
@@ -176,7 +178,13 @@ def _family(case_id: str) -> str:
 
 
 def _cell(record: dict, case: str, method: str) -> dict:
-    return next(row for row in record["summary"] if row["case"] == case and row["method"] == method)
+    return next((row for row in record["summary"]
+                 if row["case"] == case and row["method"] == method), {})
+
+
+def _ratio(record: dict, case: str) -> float | None:
+    ratio = _cell(record, case, "watched").get("paired_ratio_to_scan")
+    return None if ratio is None else ratio["median"]
 
 
 def table(record: dict) -> str:
@@ -193,6 +201,8 @@ def table(record: dict) -> str:
     for case in record["cases"]:
         scan, untrimmed, watched = (_cell(record, case["id"], method)
                                     for method in ("scan", "watched_untrimmed", "watched"))
+        if not (scan and watched):
+            continue
         ratio = watched.get("paired_ratio_to_scan")
         ratio_text = ("—" if ratio is None else
                       f"{ratio['median']:.4f} ({ratio['min']:.4f}–{ratio['max']:.4f})")
@@ -208,7 +218,7 @@ def table(record: dict) -> str:
 def evidence(record: dict) -> str:
     """The summary block of the evidence page and the stop-rule reading (checked by the tests)."""
     statuses = sorted({t["status"] for t in record["trials"]})
-    kernel = sorted({t["kernel_status"] for t in record["trials"]})
+    kernel = sorted({str(t.get("kernel_status", "not run")) for t in record["trials"]})
     deterministic = all(row.get("deterministic", False) for row in record["summary"])
     lines = [(f"- {len(record['trials'])} trials over {len(record['cases'])} formulas and "
               f"{len(record['methods'])} methods; trial statuses: {', '.join(statuses)}; kernel "
@@ -216,17 +226,24 @@ def evidence(record: dict) -> str:
               f"repetition: {'yes' if deterministic else 'no'}.")]
     for label, families in (("miter cases", MITER_FAMILIES), ("pigeonhole cases", ("php",))):
         cases = [c["id"] for c in record["cases"] if _family(c["id"]) in families]
-        ratios = [_cell(record, case, "watched")["paired_ratio_to_scan"]["median"]
-                  for case in cases]
+        ratios = [r for r in (_ratio(record, case) for case in cases) if r is not None]
         steps = [_cell(record, case, "watched")["steps"] / _cell(record, case, "scan")["steps"]
-                 for case in cases]
+                 for case in cases if _cell(record, case, "watched").get("steps")
+                 and _cell(record, case, "scan").get("steps")]
+        missing = len(cases) - len(ratios)
+        if not ratios:
+            lines.append(f"- {label} ({len(cases)}): no case has a paired watched/scan ratio.")
+            continue
         lines.append(f"- {label} ({len(cases)}): median watched/scan elaboration ratio "
                      f"{statistics.median(ratios):.4f}, worst case {max(ratios):.4f}, best "
-                     f"{min(ratios):.4f}; trimmed trace length {min(steps):.2f}–{max(steps):.2f} "
-                     "of scan's.")
-    miter = [_cell(record, c["id"], "watched")["paired_ratio_to_scan"]["median"]
-             for c in record["cases"] if _family(c["id"]) in MITER_FAMILIES]
-    adopt = (statistics.median(miter) <= STOP_RULE["miter_median_ratio_max"]
+                     f"{min(ratios):.4f}"
+                     + (f"; trimmed trace length {min(steps):.2f}–{max(steps):.2f} of scan's"
+                        if steps else "")
+                     + (f"; {missing} case(s) without a complete pair" if missing else "") + ".")
+    miter_cases = [c["id"] for c in record["cases"] if _family(c["id"]) in MITER_FAMILIES]
+    miter = [r for r in (_ratio(record, case) for case in miter_cases) if r is not None]
+    adopt = (bool(miter) and len(miter) == len(miter_cases)
+             and statistics.median(miter) <= STOP_RULE["miter_median_ratio_max"]
              and statuses == ["ok"] and kernel == ["verified_unsat"])
     lines.append(f"- stop rule (median ratio ≤ {STOP_RULE['miter_median_ratio_max']} on the "
                  f"miter cases, every trace accepted by the kernel): "
@@ -272,7 +289,7 @@ def main() -> None:
     cases, failures = [], []
     for case_id in chosen:
         cnf, provenance = build(*declared[case_id])
-        unsat, drup, seconds = solve(cnf)
+        unsat, drup, seconds = solve(cnf, limits)
         if not unsat:
             failures.append({"case": case_id, "reason": "formula was not refuted by Glucose"})
             continue

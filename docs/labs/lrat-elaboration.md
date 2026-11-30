@@ -52,8 +52,10 @@ skip the work spent on lemmas that trimming discards later.
 Every refusal raises `NonRupProof`, or `lrat_rup.InvalidProof` for syntax the kernel would
 refuse, and every bound raises `lrat_rup.ProofLimit`; neither method returns a partial trace.
 The meter counts the clauses visited in watch lists and the literals inspected, analysis,
-trimming and rendering; inside propagation it is charged in batches of at most 4,096 visits,
-so the clock is read less often but no visit is left uncounted. `max_bytes` bounds the emitted
+trimming and rendering. Inside propagation the visits are accumulated and charged before the
+next watch list once at least 4,096 have built up, and at the end of propagation. No visit is
+left uncounted, but one charge can cover a whole watch list. The deadline and `max_visits`
+checks can therefore run up to one watch list (at most the number of clauses) late. `max_bytes` bounds the emitted
 (trimmed) text, and the integers held before trimming are bounded by `max_bytes` as well.
 
 ## Tests
