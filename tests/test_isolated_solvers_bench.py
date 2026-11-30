@@ -197,3 +197,26 @@ def test_run_interleaves_every_arm_and_aborts_on_a_wrong_verdict(monkeypatch):
                                            for arm in bench.ARMS})
     with pytest.raises(SystemExit, match="wrong verdict"):
         bench.run(selected, repetitions=1, seed=5, budget=1.0, warmup=0)
+
+
+def test_the_evidence_page_is_regenerated_from_its_checksummed_record():
+    import hashlib
+    from pathlib import Path
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-30-isolated-solvers" / "isolated-solvers.json"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(record_path.read_bytes()).hexdigest() == sums[record_path.name]
+    text = record_path.read_text("utf-8")
+    assert "/home/" not in text and "/tmp/" not in text and "/root" not in text
+    record = json.loads(text)
+    assert record["receipt"]["git_dirty"] is False
+    assert record["configuration"]["repetitions"] == 15
+    assert [cell["id"] for cell in record["cells"]] == list(bench.CELLS)
+    page = (evidence / "2026-11-30-isolated-solvers.md").read_text("utf-8")
+    start, end = "<!-- isolated-solvers:report -->\n", "<!-- /isolated-solvers:report -->"
+    block = page.split(start, 1)[1].split(end, 1)[0].strip()
+    assert block == bench.report(record).strip()
+    result = bench.decision(record)
+    assert result["complete"] and result["verdict"] == "rule not met"

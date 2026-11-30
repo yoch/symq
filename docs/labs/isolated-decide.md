@@ -152,8 +152,8 @@ budget; the amendment fixes this convention for P1 and is silent for S3.
 
 The rule is read only on a complete run.
 
-**No performance claim is made.** Only a one-repetition smoke run, on a shared and loaded
-machine, has been run during development. It is not a measurement. Worker start-up (the
-interpreter and `pysat`) and transport took about 60 to 110 ms per trial there. The
-15-repetition run on a quiet machine is a separate step, and any use of its result is the
-maintainer's decision.
+**Measured once, rule not met.** The 15-repetition run on a quiet machine is recorded on the
+[evidence page of 30 November 2026](../evidence/2026-11-30-isolated-solvers.md). The median
+cell ratio of isolated CaDiCaL to in-process Glucose is 1.431, and five of the eight cells are
+slower. The worker's start-up and transport cost 48 to 56 ms per call. The roadmap reads this
+as a negative result; whether to keep the module is the maintainer's decision.
