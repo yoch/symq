@@ -125,6 +125,8 @@ workloads, not general performance.
   speedup or holdout claim.
 - [Comparative development pilot (1 Nov 2026)](evidence/comparative-pilot-2026-11-01.md):
   SymQ against MQT QCEC and an independent Kraus oracle on 13 public development cases
+- [Watched-literal DRUP-to-LRAT elaboration (30 Nov 2026)](evidence/2026-11-30-lrat-elaboration.md):
+  paired run on 11 UNSAT formulas; the predeclared stop rule is met, the kernel unchanged
 - Research checkpoints of 2 Nov 2026:
   [affine target tables](evidence/affine-target-table-2026-11-02.md),
   [nonlinear phase bits](evidence/nonlinear-phase-bits-2026-11-02.md),
