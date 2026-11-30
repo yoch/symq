@@ -64,4 +64,5 @@ opt-in ``symq.experimental`` core; nothing outside ``symq.labs`` depends on them
 | ``resource_report`` | the fields an ``inconclusive`` research result reports about the limit it reached |
 | ``obligation_receipt`` | one receipt format for table and clean-ancilla checks, and its replay (not a certificate) |
 | ``bit_parallel`` | bit-parallel concrete simulation and a refutation pre-pass (claims only replayed differences) |
+| ``escalation`` | bounded exact escalation: pre-pass, linear, bounded native ZDD, then SAT, under one deadline |
 """
