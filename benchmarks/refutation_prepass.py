@@ -33,9 +33,11 @@ from symq.sat import Contract, check_sat_equivalence
 try:  # ``python -m benchmarks.refutation_prepass``
     from . import perf_families
     from .environment import machine, receipt
+    from .stage_profile import _cap_address_space, _peak_rss_kib
 except ImportError:  # executed as a script
     import perf_families  # type: ignore[no-redef]
     from environment import machine, receipt  # type: ignore[no-redef]
+    from stage_profile import _cap_address_space, _peak_rss_kib  # type: ignore[no-redef]
 
 ENGINES = ("sat", "zdd-native")
 MODES = ("alone", "prepass")
@@ -53,7 +55,8 @@ def _trial(engine: str, mode: str, pair, seconds: float, max_nodes: int, lanes: 
         else:
             verdict = refute_then_sat(left, right, Contract(), Budget(max_seconds=seconds),
                                       lanes=lanes)
-            answered_by = verdict.solver if verdict.solver == "bit-parallel" else engine
+            if verdict.solver == "bit-parallel" and verdict.outcome == "different":
+                answered_by = "bit-parallel"  # a refutation, not a pre-pass timeout
         outcome = verdict.outcome
     else:
         budget = Budget(max_seconds=seconds, max_nodes=max_nodes)
@@ -101,7 +104,8 @@ def run(*, repetitions: int, seconds: float, max_nodes: int, lanes: int, seed: i
                               "engines": list(engines), "warmup": 1,
                               "only": None if only is None else sorted(only),
                               "stop_rule": STOP_RULE},
-            "environment": machine(), "receipt": receipt(), "cells": list(cells.values())}
+            "environment": machine(), "receipt": receipt(), "peak_rss_kib": _peak_rss_kib(),
+            "cells": list(cells.values())}
 
 
 def _decisive(trials: list[dict]) -> list[float]:
@@ -110,13 +114,19 @@ def _decisive(trials: list[dict]) -> list[float]:
 
 def cell_summary(cell: dict) -> dict:
     alone, prepass = _decisive(cell["alone"]), _decisive(cell["prepass"])
+    complete_alone = len(alone) == len(cell["alone"])
+    complete_prepass = len(prepass) == len(cell["prepass"])
     refuted = sum(t["answered_by"] == "bit-parallel" for t in cell["prepass"])
     summary = {"alone": statistics.median(alone) if alone else None,
                "prepass": statistics.median(prepass) if prepass else None,
                "refuted": refuted, "trials": len(cell["prepass"]),
                "censored_alone": len(cell["alone"]) - len(alone),
                "censored_prepass": len(cell["prepass"]) - len(prepass)}
-    if summary["alone"] and summary["prepass"] and len(alone) == len(cell["alone"]):
+    if summary["alone"] and complete_alone and not complete_prepass:
+        # The engine alone decides every trial but the pre-pass arm does not: censored trials
+        # are counted, never dropped, so this cell fails any bound.
+        summary["ratio"] = float("inf")
+    elif summary["alone"] and summary["prepass"] and complete_alone:
         summary["ratio"] = summary["prepass"] / summary["alone"]
     else:
         summary["ratio"] = None
@@ -234,12 +244,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.repetitions < 1 or args.seconds <= 0 or args.lanes < 1:
         parser.error("repetitions, seconds and lanes must be positive")
-    try:
-        import resource
-    except ImportError:
-        pass
-    else:
-        resource.setrlimit(resource.RLIMIT_AS, (6 << 30, 6 << 30))
+    _cap_address_space(6 << 30)
     record = run(repetitions=args.repetitions, seconds=args.seconds, max_nodes=args.max_nodes,
                  lanes=args.lanes, seed=args.seed, engines=tuple(args.engines))
     if args.output is not None:

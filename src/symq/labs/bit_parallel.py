@@ -29,7 +29,7 @@ import random
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, islice
 
 from symq.backends.base import Stats
 from symq.circuit import Circuit
@@ -131,7 +131,7 @@ def structured_words(width: int, budget: int) -> tuple[list[int], int]:
     if width < 1 or budget < 1:
         return [0] * max(width, 0), 0
     words = [0] * width
-    pairs = list(combinations(range(width), 2))[:max(0, (budget - 2 - 2 * width) // 2)]
+    pairs = list(islice(combinations(range(width), 2), max(0, (budget - 2 - 2 * width) // 2)))
     lanes = 2 + 2 * width + 2 * len(pairs)
     single_block = ((1 << width) - 1) << (2 + width)
     pair_start = 2 + 2 * width
@@ -215,6 +215,16 @@ def _replay(left: Circuit, right: Circuit, contract: Contract, witness: int) -> 
     raise InternalInconsistency("a bit-parallel lane differs but its replay does not")
 
 
+def _validate_arguments(left: Circuit, right: Circuit, contract: Contract, lanes: int,
+                        rounds: int, seed: int) -> None:
+    """Every refusal of the pre-pass, raised before any budget is read."""
+    _validate_miter_inputs(left, right, contract)
+    if type(lanes) is not int or lanes < 1 or type(rounds) is not int or rounds < 1:
+        raise ValueError("lanes and rounds must be positive integers")
+    if type(seed) is not int:
+        raise TypeError("seed must be an integer")
+
+
 def refute(left: Circuit, right: Circuit, contract: Contract | None = None, *,
            lanes: int = DEFAULT_LANES, rounds: int = DEFAULT_ROUNDS, seed: int = 0,
            budget: Budget | None = None) -> Refutation:
@@ -225,11 +235,7 @@ def refute(left: Circuit, right: Circuit, contract: Contract | None = None, *,
     """
     started = time.perf_counter()
     contract = contract if contract is not None else Contract()
-    _validate_miter_inputs(left, right, contract)
-    if type(lanes) is not int or lanes < 1 or type(rounds) is not int or rounds < 1:
-        raise ValueError("lanes and rounds must be positive integers")
-    if type(seed) is not int:
-        raise TypeError("seed must be an integer")
+    _validate_arguments(left, right, contract, lanes, rounds, seed)
     guard = Guard(budget)
     full = (1 << lanes) - 1
     pairs = observed_pairs(contract, left.width)
@@ -269,26 +275,34 @@ def refute_then_sat(left: Circuit, right: Circuit, contract: Contract | None = N
     restarted clock. A deadline reached during the pre-pass gives ``inconclusive``.
     """
     started = time.perf_counter()
+    _validate_arguments(left, right, contract if contract is not None else Contract(),
+                        lanes, rounds, seed)
     guard = Guard(budget)
+    ignored = tuple(name for name in ("max_terms", "max_nodes", "max_bytes")
+                    if getattr(guard.budget, name) is not None)
+
+    def inconclusive(detail: str) -> SatVerdict:
+        return SatVerdict("inconclusive", seconds=time.perf_counter() - started, detail=detail,
+                          solver=ENGINE, ignored_limits=ignored)
+
     try:
         found = refute(left, right, contract, lanes=lanes, rounds=rounds, seed=seed,
                        budget=guard.inherited_budget())
     except ResourceLimitExceeded:
-        return SatVerdict("inconclusive", seconds=time.perf_counter() - started,
-                          detail="wall-clock budget exhausted during the bit-parallel pre-pass",
-                          solver=ENGINE)
+        return inconclusive("wall-clock budget exhausted during the bit-parallel pre-pass")
     if found.outcome == "different":
+        if guard.deadline is not None and time.perf_counter() >= guard.deadline:
+            # As in check_sat_equivalence: a decision completed late is not within budget.
+            return inconclusive("wall-clock budget exhausted during witness replay")
         return SatVerdict("different", witness=found.witness, witness_checked=True,
                           first_differing_output=found.first_differing_output,
                           seconds=time.perf_counter() - started,
                           detail=f"refuted by bit-parallel simulation ({found.lanes} lanes)",
-                          solver=ENGINE)
+                          solver=ENGINE, ignored_limits=ignored)
     try:
         remaining = guard.inherited_budget()
     except ResourceLimitExceeded:
-        return SatVerdict("inconclusive", seconds=time.perf_counter() - started,
-                          detail="wall-clock budget exhausted after the bit-parallel pre-pass",
-                          solver=ENGINE)
+        return inconclusive("wall-clock budget exhausted after the bit-parallel pre-pass")
     verdict = check_sat_equivalence(left, right, contract, remaining)
     verdict.seconds = time.perf_counter() - started
     return verdict
@@ -300,13 +314,16 @@ def refute_then_check(left: Circuit, right: Circuit, *, backend: str = "zdd-nati
                       ) -> EquivalenceResult:
     """The pre-pass on full outputs, then ``check_equivalence`` if it found nothing.
 
-    A refutation is reported with ``backend="bit-parallel"``, the first differing output and the
-    replayed witness, like any other ``EquivalenceResult``. Deadlines raise, as in
-    ``check_equivalence``.
+    A refutation is reported with ``backend="bit-parallel"`` and the replayed witness. Its
+    ``output`` is the first output wire that differs *at that witness*: a wire whose polynomials
+    do differ, but not necessarily the lowest such wire that ``check_equivalence`` would report.
+    Invalid inputs raise before any budget is read; deadlines raise, as in ``check_equivalence``.
     """
+    _validate_arguments(left, right, Contract(), lanes, rounds, seed)
     guard = Guard(budget)
     found = refute(left, right, Contract(), lanes=lanes, rounds=rounds, seed=seed,
                    budget=guard.inherited_budget())
+    guard.check_time()  # a refutation completed after the deadline is not within budget
     if found.outcome == "different":
         return EquivalenceResult(False, ENGINE, Stats(), found.first_differing_output,
                                  found.witness)

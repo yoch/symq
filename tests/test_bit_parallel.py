@@ -154,7 +154,7 @@ def test_witnesses_are_replayed_and_agree_with_exhaustive_search():
             assert truth
         elif truth:
             missed += 1
-    assert found > 40 and missed >= 0
+    assert found > 40 and missed > 0
 
 
 def test_never_claims_equivalence():
@@ -337,3 +337,46 @@ def test_the_recorded_run_and_its_published_page_agree():
     assert block("summary") == rp.evidence(record).strip()
     assert block("tables") == rp.report(record).strip()
     assert not any(entry["adopt"] for entry in rp.decision(record).values())
+
+
+@pytest.mark.sat
+def test_invalid_inputs_raise_before_any_budget_is_read():
+    expired = Budget(absolute_deadline=0.0)
+    left = Circuit(3).cx(0, 1)
+    with pytest.raises(ValueError, match="observes nothing"):
+        bp.refute_then_sat(left, left, Contract(observed_outputs=()), expired)
+    with pytest.raises(ValueError):
+        bp.refute_then_check(left, Circuit(4), budget=expired)
+
+
+@pytest.mark.sat
+def test_a_refutation_completed_after_the_deadline_is_inconclusive(monkeypatch):
+    import time as real_time
+
+    left = Circuit(4)
+    right = Circuit(4).x(0)
+    original = bp.refute
+
+    def slow(*args, **kwargs):
+        found = original(*args, **kwargs)
+        real_time.sleep(0.05)
+        return found
+
+    monkeypatch.setattr(bp, "refute", slow)
+    verdict = bp.refute_then_sat(left, right, budget=Budget(max_seconds=0.02, max_nodes=10))
+    assert verdict.outcome == "inconclusive" and verdict.ignored_limits == ("max_nodes",)
+
+
+def test_a_censored_prepass_arm_fails_the_bound_instead_of_vanishing():
+    from benchmarks import refutation_prepass as rp
+
+    def trial(outcome, seconds, by="sat"):
+        return {"outcome": outcome, "seconds": seconds, "answered_by": by}
+
+    cells = [{"id": "d", "engine": "sat", "expected": "different", "kind": "mutant",
+              "alone": [trial("different", 1.0)], "prepass": [trial("different", 0.1, "bit-parallel")]},
+             {"id": "e", "engine": "sat", "expected": "equivalent", "kind": "equiv",
+              "alone": [trial("equivalent", 1.0)], "prepass": [trial("censored:time", 5.0)]}]
+    record = {"configuration": {"engines": ["sat"]}, "cells": cells}
+    decision = rp.decision(record)["sat"]
+    assert decision["equivalent_worst_ratio"] == float("inf") and decision["adopt"] is False

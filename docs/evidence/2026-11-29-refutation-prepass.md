@@ -56,9 +56,10 @@ The block below is regenerated from the record by `benchmarks.refutation_prepass
   two small MCX-cascade equivalent cells exceed the 10 % worst-case bound, though the median
   equivalent overhead stays within 5 %. The rule therefore rejects adoption.
 - **zdd-native.** The native engine is already sub-millisecond on most of these pairs, so the
-  Python pre-pass costs more than it saves there. Its gains are confined to the pairs whose
-  diagram explodes (the Cuccaro mutants in the identity order) and the three pairs the engine
-  cannot hold within budget.
+  Python pre-pass costs more than it saves there. Its gains come where the diagram grows:
+  - the Cuccaro mutants in the identity order;
+  - the width-12 random-variant mutants (ratios about 0.02);
+  - the three pairs the engine cannot hold within budget.
 - **Misses.** The one different pair refuted on no trial is the widest rare mutant, whose
   inserted MCX has 16 controls. It then falls to the complete engine, as designed: SAT decides
   it, while `zdd-native` cannot hold that pair within its node budget with or without the
@@ -166,7 +167,10 @@ pre-pass. The tables are regenerated from the record by `benchmarks.refutation_p
 - **Contract.** Full-observation contracts only. The pre-pass also handles constants,
   assumptions, partial and mapped observation and restored wires; those paths are covered by
   `tests/test_bit_parallel.py`, not measured here.
-- **Scale.** Sub-millisecond medians are dominated by call overhead.
+- **Scale.** Sub-millisecond medians are dominated by call overhead. The tables report medians
+  only; the per-trial times are in the record.
+- **Memory.** The recorded run kept no memory figure. Later runs of the harness record the
+  process peak RSS.
 - **Variable order.** `zdd-native` ran in the default identity order, so the native gains on the
   Cuccaro mutants measure that order's explosion, not the engine at its best order.
 - **No change.** No default or public API changes: the module stays in `symq.labs`, opt-in.
