@@ -145,6 +145,8 @@ workloads, not general performance.
 - [Public presentation checklist](maintainers/release-checklist.md) (30 Oct 2026, for demonstrations)
 - [Changelog](../CHANGELOG.md)
 - [Contextual substitution roadmap (1 Nov 2026)](plans/2026-11-01-substitution-roadmap.md)
+- [Performance roadmap from an external optimization review (29 Nov 2026)](plans/2026-11-29-performance-roadmap.md):
+  triage of the review against the code, lots with predeclared stop rules, deferred items
 - Dated reviews: [independent review of the 3 Nov 2026 wave](audit/2026-11-03-next-wave-independent-review.md)
   and the [integration decision of 4 Nov 2026](audit/2026-11-04-next-wave-integration-decision.md).
 - Historical reviewer briefs, kept for provenance:
