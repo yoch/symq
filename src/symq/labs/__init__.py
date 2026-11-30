@@ -63,4 +63,5 @@ opt-in ``symq.experimental`` core; nothing outside ``symq.labs`` depends on them
 | ``ancilla_inputs`` | clean-ancilla obligations with a dirty target or classical inputs, by exact reduction |
 | ``resource_report`` | the fields an ``inconclusive`` research result reports about the limit it reached |
 | ``obligation_receipt`` | one receipt format for table and clean-ancilla checks, and its replay (not a certificate) |
+| ``parity_encoding`` | opt-in parity-form SAT miter: shared base literals, hashed parity masks, ``whole``/``nearest`` materialization (no performance claim) |
 """
