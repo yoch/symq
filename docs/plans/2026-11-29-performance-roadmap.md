@@ -317,6 +317,24 @@ loaders lived only in the pilot script, and the generators have changed since. S
 The rule is a geometric-mean gain of at least 1.2x, with the A/A-bounded worst case. A holdout
 run follows only if the development run meets the rule.
 
+**Z1: corpus and procedure** (added 2026-11-30, before any Z1 measurement). The lot's "native
+corpus" is:
+
+- **Corpus:** the `dev` and `synthetic` splits of the QCEC manifest that `benchmarks/quick.py`
+  reads. Its `holdout` and `extension` splits stay reserved, as the manifest declares.
+- **Measured:** the `simulate` workload of `zdd-native`.
+- **Builds:** base `main` @ `4c7bb2e`; head the lot's branch.
+- **Rounds:** 15 rounds of `benchmarks/z1_rounds.sh`, with 5 repetitions per `quick.py` call.
+  Each round runs three arms in an order rotated every round: base, head, and base again for
+  the A/A arm.
+- **Decision:** `benchmarks.z1_decision` pools each cell as `benchmarks.paired.ratios` does: per
+  side, the minimum over rounds of the per-round medians.
+- **Exclusions:** a cell that is not `ok` in every record is left out of the rule and reported
+  as a failure case. In the smoke run, `cuccaro_24` and `random_14x90_1` time out at 5 s in
+  every arm.
+- **Rule:** unchanged. The median gain must be at least 5 %, and no cell may be slower than
+  max(1.10, worst A/A ratio).
+
 **Z2: grid and recommendation rule.**
 
 - Grid: the lossless cache, and `cache_limit` at 2^16, 2^18, 2^20 and 2^22 entries.
