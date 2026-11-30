@@ -143,3 +143,32 @@ def test_the_command_line_prints_the_decision(tmp_path, capsys):
     assert z1_decision.main(["--ab", *map(str, ab), "--aa", *map(str, aa), "--split", "dev"]) == 0
     out = capsys.readouterr().out
     assert "| dev | a | 0.900 | 1.000 |" in out and "Z1 stop rule: MET" in out
+
+
+def test_the_evidence_page_is_regenerated_from_the_checksummed_rounds(tmp_path):
+    import hashlib
+    import tarfile
+    from pathlib import Path
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    archive = evidence / "data" / "2026-11-30-z1-product-branches" / "z1-rounds.tar.gz"
+    sums = dict(reversed(line.split()) for line in
+                (archive.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == sums[archive.name]
+    with tarfile.open(archive) as packed:
+        names = packed.getnames()
+        assert all((name == "z1" or name.startswith("z1/")) and ".." not in name
+                   for name in names)
+        safe = {"filter": "data"} if hasattr(tarfile, "data_filter") else {}
+        packed.extractall(tmp_path, **safe)
+    rounds = sorted((tmp_path / "z1").glob("r*"), key=lambda p: int(p.name[1:]))
+    assert len(rounds) == 15
+    for path in (tmp_path / "z1").rglob("*.json"):
+        text = path.read_text("utf-8")
+        assert "/home/" not in text and "/tmp/" not in text and "/root" not in text
+    result = z1_decision.decide([r / "ab" for r in rounds], [r / "aa" for r in rounds],
+                                ["dev", "synthetic"])
+    page = (evidence / "2026-11-30-z1-product-branches.md").read_text("utf-8")
+    block = page.split("<!-- z1:decision -->\n", 1)[1].split("<!-- /z1:decision -->", 1)[0]
+    assert block.strip() == z1_decision.report(result).strip()
+    assert result["met"] is False and result["baseline"][1] is False
