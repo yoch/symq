@@ -80,7 +80,7 @@ so the clock is read less often but no visit is left uncounted. `max_bytes` boun
 - exact visit boundaries, step, clause, byte and output-size limits, an expired deadline and an
   injected expiry inside propagation, all raising `ProofLimit`.
 
-## Benchmark, and no performance claim yet
+## Benchmark and recorded run
 
 `benchmarks/lrat_elaboration.py` solves each declared formula once (pigeonhole, adder and
 random MCX miters of growing size), then times every method on that same trace with repetitions
@@ -93,6 +93,8 @@ python -m benchmarks.lrat_elaboration --output lrat-elaboration.json --repetitio
 python -m benchmarks.lrat_elaboration --output smoke.json --repetitions 1 --smoke
 ```
 
-So far it has run only as a smoke test on a shared machine, to check the harness. The roadmap's
-stop rule (a median reduction of elaboration time of at least 2x on the miter corpus) is to be
-decided from a run on a quiet machine, with the paired distributions, not from this note.
+The roadmap's stop rule asks for a median reduction of elaboration time of at least 2x on the
+miter corpus. A 15-repetition run on a quiet machine is recorded in the
+[evidence page](../evidence/2026-11-30-lrat-elaboration.md), and the rule is met there. That
+statement covers the measured development formulas on one machine; it is not a general speed
+claim. `python -m benchmarks.lrat_elaboration --report <record>` reprints its summary and table.

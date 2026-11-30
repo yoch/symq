@@ -165,9 +165,84 @@ def summarize(cases: list[dict], trials: list[dict], methods: list[str]) -> list
     return rows
 
 
+STOP_RULE = {"miter_median_ratio_max": 0.5}
+"""The roadmap's predeclared rule for lot C1: at least a 2x median reduction of elaboration time
+(``watched`` against ``scan``) on the miter proof cases, every trace still checked by the kernel."""
+MITER_FAMILIES = ("adder", "random_mcx")
+
+
+def _family(case_id: str) -> str:
+    return case_id.rstrip("0123456789")
+
+
+def _cell(record: dict, case: str, method: str) -> dict:
+    return next(row for row in record["summary"] if row["case"] == case and row["method"] == method)
+
+
+def table(record: dict) -> str:
+    """Per case: formula size, trace size, medians per method and the paired ratio to ``scan``."""
+    lines = [("| case | CNF vars/clauses | DRUP additions/deletions | scan ms | watched untrimmed ms "
+              "| watched ms | watched/scan ratio, median (min–max) | LRAT steps scan → watched "
+              "| kernel check ms scan → watched |"),
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+
+    def ms(row: dict, key: str) -> str:
+        value = row.get(key)
+        return "—" if value is None else f"{value * 1e3:.3g}"
+
+    for case in record["cases"]:
+        scan, untrimmed, watched = (_cell(record, case["id"], method)
+                                    for method in ("scan", "watched_untrimmed", "watched"))
+        ratio = watched.get("paired_ratio_to_scan")
+        ratio_text = ("—" if ratio is None else
+                      f"{ratio['median']:.4f} ({ratio['min']:.4f}–{ratio['max']:.4f})")
+        lines.append(
+            f"| `{case['id']}` | {case['variables']}/{case['clauses']} | "
+            f"{case['drup_additions']}/{case['drup_deletions']} | {ms(scan, 'median_elaboration_seconds')} | "
+            f"{ms(untrimmed, 'median_elaboration_seconds')} | {ms(watched, 'median_elaboration_seconds')} | "
+            f"{ratio_text} | {scan.get('steps', '—')} → {watched.get('steps', '—')} | "
+            f"{ms(scan, 'median_check_seconds')} → {ms(watched, 'median_check_seconds')} |")
+    return "\n".join(lines)
+
+
+def evidence(record: dict) -> str:
+    """The summary block of the evidence page and the stop-rule reading (checked by the tests)."""
+    statuses = sorted({t["status"] for t in record["trials"]})
+    kernel = sorted({t["kernel_status"] for t in record["trials"]})
+    deterministic = all(row.get("deterministic", False) for row in record["summary"])
+    lines = [(f"- {len(record['trials'])} trials over {len(record['cases'])} formulas and "
+              f"{len(record['methods'])} methods; trial statuses: {', '.join(statuses)}; kernel "
+              f"verdicts: {', '.join(kernel)}; every method emitted the same trace on every "
+              f"repetition: {'yes' if deterministic else 'no'}.")]
+    for label, families in (("miter cases", MITER_FAMILIES), ("pigeonhole cases", ("php",))):
+        cases = [c["id"] for c in record["cases"] if _family(c["id"]) in families]
+        ratios = [_cell(record, case, "watched")["paired_ratio_to_scan"]["median"]
+                  for case in cases]
+        steps = [_cell(record, case, "watched")["steps"] / _cell(record, case, "scan")["steps"]
+                 for case in cases]
+        lines.append(f"- {label} ({len(cases)}): median watched/scan elaboration ratio "
+                     f"{statistics.median(ratios):.4f}, worst case {max(ratios):.4f}, best "
+                     f"{min(ratios):.4f}; trimmed trace length {min(steps):.2f}–{max(steps):.2f} "
+                     "of scan's.")
+    miter = [_cell(record, c["id"], "watched")["paired_ratio_to_scan"]["median"]
+             for c in record["cases"] if _family(c["id"]) in MITER_FAMILIES]
+    adopt = (statistics.median(miter) <= STOP_RULE["miter_median_ratio_max"]
+             and statuses == ["ok"] and kernel == ["verified_unsat"])
+    lines.append(f"- stop rule (median ratio ≤ {STOP_RULE['miter_median_ratio_max']} on the "
+                 f"miter cases, every trace accepted by the kernel): "
+                 f"{'met' if adopt else 'not met'}.")
+    return "\n".join(lines)
+
+
+def load_record(path: Path) -> dict:
+    return json.loads(path.read_text("utf-8"))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--report", type=Path,
+                        help="print the evidence summary and table of a recorded run and exit")
     parser.add_argument("--repetitions", type=int, default=15)
     parser.add_argument("--methods", nargs="+", choices=sorted(METHODS), default=list(METHODS))
     parser.add_argument("--cases", nargs="+", help="case ids (default: every declared case)")
@@ -175,6 +250,14 @@ def main() -> None:
     parser.add_argument("--max-seconds", type=float, default=120.0,
                         help="per-call elaboration and check deadline")
     args = parser.parse_args()
+    if args.report is not None:
+        record = load_record(args.report)
+        print(evidence(record))
+        print()
+        print(table(record))
+        return
+    if args.output is None:
+        parser.error("--output is required unless --report is given")
     if not 1 <= args.repetitions <= 100:
         parser.error("repetitions must be between 1 and 100")
     declared = {f"{family}{size}": (family, size) for family, size in CASES}

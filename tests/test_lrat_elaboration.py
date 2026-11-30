@@ -569,3 +569,31 @@ def test_prove_cnf_limits_are_inconclusive():
         result = producer.prove_cnf(cnf, method=method, limits=kernel.Limits(max_visits=2_000))
         assert result['status'] == 'inconclusive' and 'lrat' not in result, result
         assert not result['independent_unsat_checked']
+
+
+def test_the_recorded_run_and_its_published_page_agree():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from benchmarks import lrat_elaboration
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-30-lrat-elaboration" / "lrat-elaboration.json"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(record_path.read_bytes()).hexdigest() == sums[record_path.name]
+    record = lrat_elaboration.load_record(record_path)
+    text = json.dumps(record)
+    assert '": "/' not in text and "/home/" not in text and "/tmp/" not in text
+    assert record["software"]["git_dirty"] is False and record["repetitions"] == 15
+    assert not record["failures"] and not record["not_ok"]
+    page = (evidence / "2026-11-30-lrat-elaboration.md").read_text("utf-8")
+
+    def block(name):
+        start = f"<!-- lrat-elaboration:{name} -->\n"
+        return page.split(start, 1)[1].split(f"<!-- /lrat-elaboration:{name} -->", 1)[0].strip()
+
+    assert block("summary") == lrat_elaboration.evidence(record).strip()
+    assert block("table") == lrat_elaboration.table(record).strip()
+    assert block("summary").endswith("met.") and "not met" not in block("summary")
