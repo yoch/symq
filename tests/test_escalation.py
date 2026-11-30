@@ -139,3 +139,39 @@ def test_the_holdout_needs_the_explicit_flag():
     with pytest.raises(SystemExit) as raised:
         bench.main(["--partition", "holdout", "--repetitions", "1"])
     assert raised.value.code == 2
+
+
+def test_the_evidence_page_is_regenerated_from_its_checksummed_records():
+    import hashlib
+    import json
+    from dataclasses import asdict
+    from pathlib import Path
+
+    from benchmarks import escalation as bench
+    from benchmarks import perf_families
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    folder = evidence / "data" / "2026-11-30-escalation"
+    sums = dict(reversed(line.split()) for line in
+                (folder / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    page = (evidence / "2026-11-30-escalation.md").read_text("utf-8")
+    declared = perf_families.load_manifest()["pairs"]
+    commits = set()
+    for partition in ("holdout", "development"):
+        path = folder / f"escalation-{partition}.json"
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == sums[path.name]
+        text = path.read_text("utf-8")
+        assert "/home/" not in text and "/tmp/" not in text and "/root" not in text
+        record = json.loads(text)
+        assert record["receipt"]["git_dirty"] is False
+        commits.add(record["receipt"]["git_commit"])
+        configuration = record["configuration"]
+        assert configuration["partition"] == partition and configuration["repetitions"] == 15
+        assert configuration["policy"] == asdict(esc.FROZEN)
+        assert ({cell["id"] for cell in record["cells"]}
+                == {pair["id"] for pair in declared if pair["partition"] == partition})
+        start, end = f"<!-- escalation:{partition} -->\n", f"<!-- /escalation:{partition} -->"
+        block = page.split(start, 1)[1].split(end, 1)[0].strip()
+        assert block == bench.report(record).strip()
+        assert bench.decision(record)["adopt"] is False
+    assert len(commits) == 1  # both runs measured the same policy commit

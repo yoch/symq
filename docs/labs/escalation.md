@@ -57,5 +57,8 @@ has two parts:
 - P1's maximum regret is strictly below each baseline's;
 - its median regret is no higher than any baseline's.
 
-Results are recorded on an evidence page once measured. Nothing here changes a default or a
-public API.
+**Measured once, rule not met.** The [2026-11-30 runs](../evidence/2026-11-30-escalation.md)
+were one development run and the single holdout run. On the holdout, P1's maximum regret is
+2.619, against at least 6,979 for every baseline. Its median regret is 1.392, above the 1.314
+of `zdd-native` with `order="auto"`. The policy is therefore not recommended. Nothing here
+changes a default or a public API.
