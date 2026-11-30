@@ -1,0 +1,1208 @@
+{
+ "name": "symq-perf-families-v1",
+ "pairs": [
+  {
+   "expected": "equivalent",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n3-equiv",
+   "left_sha256": "325892bb70d9d051b91e778bb23c35dc407dbf337ec99afd37af3154a2e448ff",
+   "mutation": null,
+   "parameters": {
+    "n": 3
+   },
+   "partition": "development",
+   "right_sha256": "a9c0e2991493d21246c62d16e3f1db125249b894d69e22aa3a51bd7982326009"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n3-mutant",
+   "left_sha256": "325892bb70d9d051b91e778bb23c35dc407dbf337ec99afd37af3154a2e448ff",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 3
+   },
+   "partition": "development",
+   "right_sha256": "0482ccf0258d116c19dd7bd18d793c6e0c4f4f106876ebddb26bddea554bf602"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n3-rare",
+   "left_sha256": "325892bb70d9d051b91e778bb23c35dc407dbf337ec99afd37af3154a2e448ff",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 25,
+    "qubits": [
+     4,
+     6,
+     0,
+     8,
+     7,
+     5,
+     3
+    ]
+   },
+   "parameters": {
+    "n": 3
+   },
+   "partition": "development",
+   "right_sha256": "f59b59eb7f95124682b30af87ea65d179a7babceca9b296806c3e2b1c70c1f68"
+  },
+  {
+   "expected": "equivalent",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n4-equiv",
+   "left_sha256": "eeaeb0c0b217090bf5b7c8d3a0253773d5ed3cb3cce3168200ce34e46743a6e5",
+   "mutation": null,
+   "parameters": {
+    "n": 4
+   },
+   "partition": "development",
+   "right_sha256": "5e03a676f770ac3728f5e4ce5251fb951843c7518eb85b9834ca54c88c70b64a"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n4-mutant",
+   "left_sha256": "eeaeb0c0b217090bf5b7c8d3a0253773d5ed3cb3cce3168200ce34e46743a6e5",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 4
+   },
+   "partition": "development",
+   "right_sha256": "1eee18f29ca12cdef5ef7c23f2370734dbee4fd839b403eefee087daa21c239f"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n4-rare",
+   "left_sha256": "eeaeb0c0b217090bf5b7c8d3a0253773d5ed3cb3cce3168200ce34e46743a6e5",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 26,
+    "qubits": [
+     2,
+     4,
+     8,
+     6,
+     7,
+     9,
+     5
+    ]
+   },
+   "parameters": {
+    "n": 4
+   },
+   "partition": "development",
+   "right_sha256": "d34c96cf4c64f007ccc01caab28cbe3fe14ba7b3f9708c1dacce1db18c12a85e"
+  },
+  {
+   "expected": "equivalent",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n6-equiv",
+   "left_sha256": "8dc55b08d29c8790c1546dbb28aa6f843f6e11058657a68f7d1309607935de33",
+   "mutation": null,
+   "parameters": {
+    "n": 6
+   },
+   "partition": "development",
+   "right_sha256": "0bf627020d05fbf4714c19a2866dd0a9eb8c88481582449c8157272eaa5e1bf5"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n6-mutant",
+   "left_sha256": "8dc55b08d29c8790c1546dbb28aa6f843f6e11058657a68f7d1309607935de33",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 6
+   },
+   "partition": "development",
+   "right_sha256": "c33332516882c96bdfe127a2805957738fb73113263fba3939e7b6e29034a9e0"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n6-rare",
+   "left_sha256": "8dc55b08d29c8790c1546dbb28aa6f843f6e11058657a68f7d1309607935de33",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 4,
+    "qubits": [
+     11,
+     3,
+     4,
+     13,
+     17,
+     5,
+     12,
+     7,
+     1,
+     10
+    ]
+   },
+   "parameters": {
+    "n": 6
+   },
+   "partition": "development",
+   "right_sha256": "1c1f8e1cb837fbe83222b22bc01555bcbf6f9922926bf48e4b6b942e7476e301"
+  },
+  {
+   "expected": "equivalent",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n5-equiv",
+   "left_sha256": "c4beca35cdbf0503ad7386ed6db78ceea28e66c5dc171aa3b70783f1424f2f2d",
+   "mutation": null,
+   "parameters": {
+    "n": 5
+   },
+   "partition": "holdout",
+   "right_sha256": "0b670d7e74fc39946d07d9ece68320e49e527dc3a11d4ce8e5cc36a2b3605ca9"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n5-mutant",
+   "left_sha256": "c4beca35cdbf0503ad7386ed6db78ceea28e66c5dc171aa3b70783f1424f2f2d",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 5
+   },
+   "partition": "holdout",
+   "right_sha256": "f7671fab5a893a2dddfcd4f85648624d390a978210686f08641e31fa5151c9de"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n5-rare",
+   "left_sha256": "c4beca35cdbf0503ad7386ed6db78ceea28e66c5dc171aa3b70783f1424f2f2d",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 90,
+    "qubits": [
+     9,
+     12,
+     10,
+     14,
+     11,
+     2,
+     8,
+     6
+    ]
+   },
+   "parameters": {
+    "n": 5
+   },
+   "partition": "holdout",
+   "right_sha256": "8ccd6794fefb182b3094a124bdd6556cb72eba30ecccc5cb6f7d1010f88274c3"
+  },
+  {
+   "expected": "equivalent",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n7-equiv",
+   "left_sha256": "c13d7df33043d8466d7b8536f5c0ad12a54a7eade9bea3e171f5199a9b8d4023",
+   "mutation": null,
+   "parameters": {
+    "n": 7
+   },
+   "partition": "holdout",
+   "right_sha256": "8119063ee5712194c59a69295059d92ca2d8313161e1d78d11ee5374209bc3f7"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n7-mutant",
+   "left_sha256": "c13d7df33043d8466d7b8536f5c0ad12a54a7eade9bea3e171f5199a9b8d4023",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 7
+   },
+   "partition": "holdout",
+   "right_sha256": "21a30e02e5dde6e105e805af15c6fb7f34a8d9cacf6fd6bcfe5de968e1cd1ec5"
+  },
+  {
+   "expected": "different",
+   "family": "gf2n-impl",
+   "id": "gf2n-impl-n7-rare",
+   "left_sha256": "c13d7df33043d8466d7b8536f5c0ad12a54a7eade9bea3e171f5199a9b8d4023",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 204,
+    "qubits": [
+     0,
+     8,
+     14,
+     7,
+     1,
+     15,
+     20,
+     5,
+     3,
+     4,
+     19
+    ]
+   },
+   "parameters": {
+    "n": 7
+   },
+   "partition": "holdout",
+   "right_sha256": "4f56b361d7c98c16b97005952515ef8bf00494188bfd5eedd90f2a1c407243fa"
+  },
+  {
+   "expected": "equivalent",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n4-seed15-equiv",
+   "left_sha256": "77a884d3785a005ddf45f3092d509fc600dc3666d9bd4284f4e480569bd24a71",
+   "mutation": null,
+   "parameters": {
+    "n": 4,
+    "seed": 15
+   },
+   "partition": "development",
+   "right_sha256": "517b179e91480f765682a4fe341fdac4717005a93b71dc7b97f52791e9db2317"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n4-seed15-mutant",
+   "left_sha256": "77a884d3785a005ddf45f3092d509fc600dc3666d9bd4284f4e480569bd24a71",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 4,
+    "seed": 15
+   },
+   "partition": "development",
+   "right_sha256": "275cea8274e872ca5cde5d7ef197a2be91055d1a7a0a0d440c23c3a0f18dbbfd"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n4-seed15-rare",
+   "left_sha256": "77a884d3785a005ddf45f3092d509fc600dc3666d9bd4284f4e480569bd24a71",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 43,
+    "qubits": [
+     5,
+     4,
+     0,
+     2,
+     8,
+     6,
+     3
+    ]
+   },
+   "parameters": {
+    "n": 4,
+    "seed": 15
+   },
+   "partition": "development",
+   "right_sha256": "875dbf80e9a87250efebbe8f5d703242b2f27dd715850445de3a213bde3f29a2"
+  },
+  {
+   "expected": "equivalent",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n8-seed19-equiv",
+   "left_sha256": "ced2e8010562d14c4b2dcc6f34c286bd94450ed906fe34c55fc1327258f2b0aa",
+   "mutation": null,
+   "parameters": {
+    "n": 8,
+    "seed": 19
+   },
+   "partition": "development",
+   "right_sha256": "8783b01032697dc43dc3f45015b82a75c7e25328ae25ceb580d3b8f401f56ae6"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n8-seed19-mutant",
+   "left_sha256": "ced2e8010562d14c4b2dcc6f34c286bd94450ed906fe34c55fc1327258f2b0aa",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 8,
+    "seed": 19
+   },
+   "partition": "development",
+   "right_sha256": "bcb41a278d24c6b12ebe64c7f57bbcd292368bb2195695d039e731524437111a"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n8-seed19-rare",
+   "left_sha256": "ced2e8010562d14c4b2dcc6f34c286bd94450ed906fe34c55fc1327258f2b0aa",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 104,
+    "qubits": [
+     7,
+     12,
+     2,
+     17,
+     9,
+     1,
+     5,
+     6,
+     10,
+     11
+    ]
+   },
+   "parameters": {
+    "n": 8,
+    "seed": 19
+   },
+   "partition": "development",
+   "right_sha256": "f817b6145f74fef237ee68b87e40c8efcb7cddd3a5c6653bfebdb0f81935feea"
+  },
+  {
+   "expected": "equivalent",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n12-seed23-equiv",
+   "left_sha256": "1f81363a7d822736d9d07490c8f89a724f5721ab5929849392a5b863295a07b7",
+   "mutation": null,
+   "parameters": {
+    "n": 12,
+    "seed": 23
+   },
+   "partition": "development",
+   "right_sha256": "7af4c6ba75ce22785c9e6e7044afa9f873f6703d0b3c74835bb3aed5e435360d"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n12-seed23-mutant",
+   "left_sha256": "1f81363a7d822736d9d07490c8f89a724f5721ab5929849392a5b863295a07b7",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 12,
+    "seed": 23
+   },
+   "partition": "development",
+   "right_sha256": "4fef4841a8d6a93f4b179d0c179c4f8a191914859f7eaf513b3c9c7db65e2af9"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n12-seed23-rare",
+   "left_sha256": "1f81363a7d822736d9d07490c8f89a724f5721ab5929849392a5b863295a07b7",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 222,
+    "qubits": [
+     22,
+     20,
+     9,
+     21,
+     8,
+     2,
+     14,
+     13,
+     17,
+     23,
+     6,
+     10,
+     7,
+     12
+    ]
+   },
+   "parameters": {
+    "n": 12,
+    "seed": 23
+   },
+   "partition": "development",
+   "right_sha256": "11bdf2212bbc156ec0bf23ea727672099984d09c47b549a28cb63ea5593ee701"
+  },
+  {
+   "expected": "equivalent",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n6-seed117-equiv",
+   "left_sha256": "a35892a0a71a60ba30169b0e4b1ae7ab61aa5a0a1a6f3edf39eb15158e2efc26",
+   "mutation": null,
+   "parameters": {
+    "n": 6,
+    "seed": 117
+   },
+   "partition": "holdout",
+   "right_sha256": "1463a5cab91c68f4649141d8535b07dca4d1590ba2795407517ad10c5e29765a"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n6-seed117-mutant",
+   "left_sha256": "a35892a0a71a60ba30169b0e4b1ae7ab61aa5a0a1a6f3edf39eb15158e2efc26",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 6,
+    "seed": 117
+   },
+   "partition": "holdout",
+   "right_sha256": "f99977e37bd9895a1540c1006ac85acc572eaf8682ff700b639b0170bc0d0889"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n6-seed117-rare",
+   "left_sha256": "a35892a0a71a60ba30169b0e4b1ae7ab61aa5a0a1a6f3edf39eb15158e2efc26",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 57,
+    "qubits": [
+     12,
+     5,
+     11,
+     2,
+     3,
+     9,
+     10,
+     4
+    ]
+   },
+   "parameters": {
+    "n": 6,
+    "seed": 117
+   },
+   "partition": "holdout",
+   "right_sha256": "8db8d049892eb7b3ceace1ee64b19362917276fdf67041579a0cd0237b7ea87c"
+  },
+  {
+   "expected": "equivalent",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n10-seed121-equiv",
+   "left_sha256": "b81de0e6657f0ba5aa68455d61ab2d6f4ae5d29657d2d6a45725e4a88a20b0fd",
+   "mutation": null,
+   "parameters": {
+    "n": 10,
+    "seed": 121
+   },
+   "partition": "holdout",
+   "right_sha256": "16355ec1fdac9aa81966d59cc43cf437592f4cc196ccb0d5e265c697de2fbab5"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n10-seed121-mutant",
+   "left_sha256": "b81de0e6657f0ba5aa68455d61ab2d6f4ae5d29657d2d6a45725e4a88a20b0fd",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 10,
+    "seed": 121
+   },
+   "partition": "holdout",
+   "right_sha256": "e88fea210c587a141d5b627e1c148de6b36a279d398258910703bb802e44cda2"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n10-seed121-rare",
+   "left_sha256": "b81de0e6657f0ba5aa68455d61ab2d6f4ae5d29657d2d6a45725e4a88a20b0fd",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 105,
+    "qubits": [
+     21,
+     20,
+     6,
+     10,
+     12,
+     5,
+     0,
+     4,
+     14,
+     19,
+     16,
+     2
+    ]
+   },
+   "parameters": {
+    "n": 10,
+    "seed": 121
+   },
+   "partition": "holdout",
+   "right_sha256": "677b4b533a5102fde99d51a4649f9c0adb851792215033724781dd3a73d12182"
+  },
+  {
+   "expected": "equivalent",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n14-seed125-equiv",
+   "left_sha256": "985a10783d1241336df893cd79a01922d86955c05d06b423e0dca7d79d0b04ac",
+   "mutation": null,
+   "parameters": {
+    "n": 14,
+    "seed": 125
+   },
+   "partition": "holdout",
+   "right_sha256": "25828f1a4ed4128e4e97a254a36584bc720319855978e341d070515615d4e72f"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n14-seed125-mutant",
+   "left_sha256": "985a10783d1241336df893cd79a01922d86955c05d06b423e0dca7d79d0b04ac",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "n": 14,
+    "seed": 125
+   },
+   "partition": "holdout",
+   "right_sha256": "1017ccd9e5ff6f4e040232ba32f077e1a64e770e33ecfc326d6e7d178e40b005"
+  },
+  {
+   "expected": "different",
+   "family": "cuccaro-variant",
+   "id": "cuccaro-variant-n14-seed125-rare",
+   "left_sha256": "985a10783d1241336df893cd79a01922d86955c05d06b423e0dca7d79d0b04ac",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 211,
+    "qubits": [
+     12,
+     7,
+     9,
+     19,
+     6,
+     8,
+     28,
+     26,
+     25,
+     16,
+     5,
+     13,
+     18,
+     21,
+     14,
+     22
+    ]
+   },
+   "parameters": {
+    "n": 14,
+    "seed": 125
+   },
+   "partition": "holdout",
+   "right_sha256": "285e867d361c61e410385b3587052b3602ce4573702ca45813c9e7308b13d953"
+  },
+  {
+   "expected": "equivalent",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed29-width8-equiv",
+   "left_sha256": "6ee766e6595627aff6d8f405b92fcaa45d6273b360637465c6dd031877294d2c",
+   "mutation": null,
+   "parameters": {
+    "seed": 29,
+    "width": 8
+   },
+   "partition": "development",
+   "right_sha256": "195c1ddfebaf6704047dea9b7f30a666dc17d25826b87667ecae6bbddb8ed842"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed29-width8-mutant",
+   "left_sha256": "6ee766e6595627aff6d8f405b92fcaa45d6273b360637465c6dd031877294d2c",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "seed": 29,
+    "width": 8
+   },
+   "partition": "development",
+   "right_sha256": "a498f08faac7888775f46281a15a1bb2f85b8030c21fc0cb90d92269e54147f7"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed29-width8-rare",
+   "left_sha256": "6ee766e6595627aff6d8f405b92fcaa45d6273b360637465c6dd031877294d2c",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 13,
+    "qubits": [
+     5,
+     7,
+     0,
+     3,
+     1,
+     2,
+     6
+    ]
+   },
+   "parameters": {
+    "seed": 29,
+    "width": 8
+   },
+   "partition": "development",
+   "right_sha256": "c04baa539f25214e9bfb6ab5b9f00d2997027f32349cb8394413dc259ab2fff1"
+  },
+  {
+   "expected": "equivalent",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed37-width16-equiv",
+   "left_sha256": "5bf27ce8bbca67b7ad334987ab8102aad0097bfa05ebc2b22d4cc461939a6db8",
+   "mutation": null,
+   "parameters": {
+    "seed": 37,
+    "width": 16
+   },
+   "partition": "development",
+   "right_sha256": "70786b16962a3c6e120ce17efd49ec1ee70f06311d7f6648c3d19453e9163772"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed37-width16-mutant",
+   "left_sha256": "5bf27ce8bbca67b7ad334987ab8102aad0097bfa05ebc2b22d4cc461939a6db8",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "seed": 37,
+    "width": 16
+   },
+   "partition": "development",
+   "right_sha256": "8b01d5f8b6359a71199ea8be571b18fdfbcda2cea83f54ad6669e0c4a5d88f2d"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed37-width16-rare",
+   "left_sha256": "5bf27ce8bbca67b7ad334987ab8102aad0097bfa05ebc2b22d4cc461939a6db8",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 28,
+    "qubits": [
+     2,
+     12,
+     7,
+     6,
+     10,
+     0,
+     3,
+     14,
+     15
+    ]
+   },
+   "parameters": {
+    "seed": 37,
+    "width": 16
+   },
+   "partition": "development",
+   "right_sha256": "1e4000986f4763eb205a5c219dbeaafe1d7c765cb0e762a9a86b11e662c1c3b6"
+  },
+  {
+   "expected": "equivalent",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed45-width24-equiv",
+   "left_sha256": "44d00fc09aec73a096c8daa2ca1f6f83029c15b452876caedad676dd777248fb",
+   "mutation": null,
+   "parameters": {
+    "seed": 45,
+    "width": 24
+   },
+   "partition": "development",
+   "right_sha256": "0b5cf97d3d87f25445177ceeb32b3f8668f5b73edc35f8361cdbae5e5c3cf33d"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed45-width24-mutant",
+   "left_sha256": "44d00fc09aec73a096c8daa2ca1f6f83029c15b452876caedad676dd777248fb",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "seed": 45,
+    "width": 24
+   },
+   "partition": "development",
+   "right_sha256": "6660ada82ff7dedec33518f9d8931bd2c42a4f6f462d52c6f9057635837977a8"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed45-width24-rare",
+   "left_sha256": "44d00fc09aec73a096c8daa2ca1f6f83029c15b452876caedad676dd777248fb",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 34,
+    "qubits": [
+     4,
+     1,
+     8,
+     22,
+     14,
+     6,
+     9,
+     10,
+     0,
+     16,
+     23,
+     5,
+     15
+    ]
+   },
+   "parameters": {
+    "seed": 45,
+    "width": 24
+   },
+   "partition": "development",
+   "right_sha256": "0c80f508f443c1507026ad7bb418792349be4b8e10105734957ea05a86b2dccb"
+  },
+  {
+   "expected": "equivalent",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed133-width12-equiv",
+   "left_sha256": "93869d1a3a2dc73dcedfc4373ff65e656561f61f4d8b5272fe331c92598ca802",
+   "mutation": null,
+   "parameters": {
+    "seed": 133,
+    "width": 12
+   },
+   "partition": "holdout",
+   "right_sha256": "a6defca922fda17add0738e7f7aabb09bc9eb7ab6d9963a582dfeec69c7ca9b7"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed133-width12-mutant",
+   "left_sha256": "93869d1a3a2dc73dcedfc4373ff65e656561f61f4d8b5272fe331c92598ca802",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "seed": 133,
+    "width": 12
+   },
+   "partition": "holdout",
+   "right_sha256": "807314b9a5df4ccfa5445eb728283e203a690cdde580a5d0c8ab09af659090ac"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed133-width12-rare",
+   "left_sha256": "93869d1a3a2dc73dcedfc4373ff65e656561f61f4d8b5272fe331c92598ca802",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 1,
+    "qubits": [
+     9,
+     10,
+     7,
+     11,
+     2,
+     3,
+     1
+    ]
+   },
+   "parameters": {
+    "seed": 133,
+    "width": 12
+   },
+   "partition": "holdout",
+   "right_sha256": "cdca21d72e830db3b3a94b81dc3f0e1e1b22ce4363d631141dd7629c5bbe6ee9"
+  },
+  {
+   "expected": "equivalent",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed141-width20-equiv",
+   "left_sha256": "9e88f97f67ae84a10e4aaa9987a32e14dcbac0d04669ec697bc650fd1f34cf59",
+   "mutation": null,
+   "parameters": {
+    "seed": 141,
+    "width": 20
+   },
+   "partition": "holdout",
+   "right_sha256": "dfe269cf2a9067c33126abf7afcae9b2ff357a0f130f40893ff73fe7b519a22e"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed141-width20-mutant",
+   "left_sha256": "9e88f97f67ae84a10e4aaa9987a32e14dcbac0d04669ec697bc650fd1f34cf59",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "seed": 141,
+    "width": 20
+   },
+   "partition": "holdout",
+   "right_sha256": "d196ac2d4f27ed38c1cb44b442f4a4c8a97d159ec42f908b872129e399e0f1d8"
+  },
+  {
+   "expected": "different",
+   "family": "mcx-cascade",
+   "id": "mcx-cascade-seed141-width20-rare",
+   "left_sha256": "9e88f97f67ae84a10e4aaa9987a32e14dcbac0d04669ec697bc650fd1f34cf59",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 38,
+    "qubits": [
+     7,
+     0,
+     11,
+     1,
+     8,
+     10,
+     18,
+     13,
+     9,
+     15,
+     12
+    ]
+   },
+   "parameters": {
+    "seed": 141,
+    "width": 20
+   },
+   "partition": "holdout",
+   "right_sha256": "baf621ca4b26a8f57ae21a258721e6b230a5f0f6998dad10552de53aa4b88e8f"
+  },
+  {
+   "expected": "equivalent",
+   "family": "random-variant",
+   "id": "random-variant-gates60-seed31-width12-equiv",
+   "left_sha256": "5772fcf5d5b3e95b4b4d7cdf241464335f5aaaad45d4f026af284e3b75b4dbad",
+   "mutation": null,
+   "parameters": {
+    "gates": 60,
+    "seed": 31,
+    "width": 12
+   },
+   "partition": "development",
+   "right_sha256": "aacc4746e1f79891d99858944447398610fb2e866f50d838bc0c911aac57e621"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates60-seed31-width12-mutant",
+   "left_sha256": "5772fcf5d5b3e95b4b4d7cdf241464335f5aaaad45d4f026af284e3b75b4dbad",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "gates": 60,
+    "seed": 31,
+    "width": 12
+   },
+   "partition": "development",
+   "right_sha256": "6f94aedfc7cfb2ce5b1470504fcdfdb37010bd536c107629c851947e020e2def"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates60-seed31-width12-rare",
+   "left_sha256": "5772fcf5d5b3e95b4b4d7cdf241464335f5aaaad45d4f026af284e3b75b4dbad",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 2,
+    "qubits": [
+     7,
+     1,
+     2,
+     10,
+     6,
+     8,
+     11
+    ]
+   },
+   "parameters": {
+    "gates": 60,
+    "seed": 31,
+    "width": 12
+   },
+   "partition": "development",
+   "right_sha256": "19253f07867af0bb81d5f19a9781a8b034e386f645e4878490acb8efc51d9de9"
+  },
+  {
+   "expected": "equivalent",
+   "family": "random-variant",
+   "id": "random-variant-gates120-seed32-width20-equiv",
+   "left_sha256": "d47058b6bba44afd18f150cc858221d87eb65ee01848359d3750e21dcc226d5c",
+   "mutation": null,
+   "parameters": {
+    "gates": 120,
+    "seed": 32,
+    "width": 20
+   },
+   "partition": "development",
+   "right_sha256": "98fc804e781b0a9e6c0d7ae8b50b3c5e86bb9332fd92a40100dd57a15794c28e"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates120-seed32-width20-mutant",
+   "left_sha256": "d47058b6bba44afd18f150cc858221d87eb65ee01848359d3750e21dcc226d5c",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "gates": 120,
+    "seed": 32,
+    "width": 20
+   },
+   "partition": "development",
+   "right_sha256": "a871fbe43eef3137d69a01c0768f7cbc8d29992c0748732a8a5fd952a7f52137"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates120-seed32-width20-rare",
+   "left_sha256": "d47058b6bba44afd18f150cc858221d87eb65ee01848359d3750e21dcc226d5c",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 220,
+    "qubits": [
+     4,
+     13,
+     19,
+     15,
+     14,
+     18,
+     3,
+     8,
+     12,
+     2,
+     9
+    ]
+   },
+   "parameters": {
+    "gates": 120,
+    "seed": 32,
+    "width": 20
+   },
+   "partition": "development",
+   "right_sha256": "f372f24f0ce239d04b9bb44c6f15eed4021d024f60f22a1d8fbf2006628042a5"
+  },
+  {
+   "expected": "equivalent",
+   "family": "random-variant",
+   "id": "random-variant-gates200-seed33-width32-equiv",
+   "left_sha256": "37fb6fe17c9726d04d3dbd1b4fb9a438af8c20b66d7face4ceea611918c637bd",
+   "mutation": null,
+   "parameters": {
+    "gates": 200,
+    "seed": 33,
+    "width": 32
+   },
+   "partition": "development",
+   "right_sha256": "b54f5c9f8fbc4df908800b277719220795a7b1ea75c0a5ffccac920aaac847cb"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates200-seed33-width32-mutant",
+   "left_sha256": "37fb6fe17c9726d04d3dbd1b4fb9a438af8c20b66d7face4ceea611918c637bd",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "gates": 200,
+    "seed": 33,
+    "width": 32
+   },
+   "partition": "development",
+   "right_sha256": "2b7357c5319b951bc1f2803ade4f85fc0ee5cba67947ba2ab2174392fffc9afc"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates200-seed33-width32-rare",
+   "left_sha256": "37fb6fe17c9726d04d3dbd1b4fb9a438af8c20b66d7face4ceea611918c637bd",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 464,
+    "qubits": [
+     10,
+     31,
+     0,
+     25,
+     27,
+     1,
+     23,
+     29,
+     24,
+     5,
+     13,
+     3,
+     19,
+     28,
+     26,
+     4,
+     14
+    ]
+   },
+   "parameters": {
+    "gates": 200,
+    "seed": 33,
+    "width": 32
+   },
+   "partition": "development",
+   "right_sha256": "e7afb3193d501fa0d2c23c7a73cb49c28205feb065efca75639b2ef10a70b1f5"
+  },
+  {
+   "expected": "equivalent",
+   "family": "random-variant",
+   "id": "random-variant-gates90-seed131-width16-equiv",
+   "left_sha256": "67b7ec5b20e8bfa2f86b51b0001742f8037b9996aae1d3217ee3ee16a19a539b",
+   "mutation": null,
+   "parameters": {
+    "gates": 90,
+    "seed": 131,
+    "width": 16
+   },
+   "partition": "holdout",
+   "right_sha256": "da5c1d943a7d42e2f0b29e594d1ef786be3b80365fbd04be1c139ef4e27fa2f9"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates90-seed131-width16-mutant",
+   "left_sha256": "67b7ec5b20e8bfa2f86b51b0001742f8037b9996aae1d3217ee3ee16a19a539b",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "gates": 90,
+    "seed": 131,
+    "width": 16
+   },
+   "partition": "holdout",
+   "right_sha256": "dd5212fb4338b5a4fc6aba1e7caaa087205a85e4c19bb4b80560972894da9502"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates90-seed131-width16-rare",
+   "left_sha256": "67b7ec5b20e8bfa2f86b51b0001742f8037b9996aae1d3217ee3ee16a19a539b",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 237,
+    "qubits": [
+     15,
+     13,
+     1,
+     3,
+     14,
+     9,
+     10,
+     7,
+     8
+    ]
+   },
+   "parameters": {
+    "gates": 90,
+    "seed": 131,
+    "width": 16
+   },
+   "partition": "holdout",
+   "right_sha256": "4ed8f669e2644f1f8ee4b3c9d434ab0ea8c8cfc8cefa4d3f90e69004de438605"
+  },
+  {
+   "expected": "equivalent",
+   "family": "random-variant",
+   "id": "random-variant-gates150-seed132-width24-equiv",
+   "left_sha256": "82239e601e5e473bd27ab50af32060987ad92ab8787b31032830d31ace127980",
+   "mutation": null,
+   "parameters": {
+    "gates": 150,
+    "seed": 132,
+    "width": 24
+   },
+   "partition": "holdout",
+   "right_sha256": "d7251ff8c023e07c3639208e4e127fc0b800997b1bfa824d560429bc6c58fbb1"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates150-seed132-width24-mutant",
+   "left_sha256": "82239e601e5e473bd27ab50af32060987ad92ab8787b31032830d31ace127980",
+   "mutation": {
+    "attempt": 0,
+    "kind": "mutate"
+   },
+   "parameters": {
+    "gates": 150,
+    "seed": 132,
+    "width": 24
+   },
+   "partition": "holdout",
+   "right_sha256": "948b0ddf95631579c25e525f3728bb547645622ed1d96f861aaa463166d0b078"
+  },
+  {
+   "expected": "different",
+   "family": "random-variant",
+   "id": "random-variant-gates150-seed132-width24-rare",
+   "left_sha256": "82239e601e5e473bd27ab50af32060987ad92ab8787b31032830d31ace127980",
+   "mutation": {
+    "kind": "rare_mcx",
+    "position": 315,
+    "qubits": [
+     0,
+     13,
+     9,
+     20,
+     19,
+     1,
+     11,
+     5,
+     14,
+     21,
+     10,
+     22,
+     2
+    ]
+   },
+   "parameters": {
+    "gates": 150,
+    "seed": 132,
+    "width": 24
+   },
+   "partition": "holdout",
+   "right_sha256": "5d636994f60027fd1f3470ce57e5f65c1c2e762a31057daee4baa94aa4988f2f"
+  }
+ ],
+ "policy": "holdout pairs are frozen for later confirmatory runs and are not timed while a lot is developed; development pairs may be explored freely",
+ "schema_version": 1
+}
