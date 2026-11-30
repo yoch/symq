@@ -460,3 +460,25 @@ def test_benchmark_harness_smoke_reports_agreement_and_overhead():
     text = stream_proofs.report(json.loads(json.dumps(record)))
     assert '| `dense-4-mutant` | not_proved | not_proved |' in text
     assert 'no stop rule' in text and 'disagreement' in text
+
+
+def test_the_evidence_page_is_regenerated_from_its_checksummed_record():
+    from benchmarks import stream_proofs
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-30-stream-proofs" / "stream-proofs.json"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(record_path.read_bytes()).hexdigest() == sums[record_path.name]
+    text = record_path.read_text("utf-8")
+    assert "/home/" not in text and "/tmp/" not in text and "/root" not in text
+    record = json.loads(text)
+    assert record["software"]["git_dirty"] is False
+    assert (record["repetitions"], record["cohort"], record["sizes"]) == (15, 40, [8, 16, 32])
+    assert [case["id"] for case in record["cases"]] == [
+        case["id"] for case in stream_proofs.cases(40, (8, 16, 32))]
+    assert record["disagreements"] == [] and record["unsupported"] == []
+    page = (evidence / "2026-11-30-stream-proofs.md").read_text("utf-8")
+    start, end = "<!-- stream-proofs:report -->\n", "<!-- /stream-proofs:report -->"
+    block = page.split(start, 1)[1].split(end, 1)[0].strip()
+    assert block == stream_proofs.report(record).strip()

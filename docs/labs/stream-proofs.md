@@ -153,3 +153,8 @@ python -m benchmarks.stream_proofs --report stream-proofs.json
 The export does strictly more work than `verify_stream`: a fresh solver per query, proof
 logging, elaboration, two kernel checks and a full rebuild by the consumer. Its cost is the
 price of a smaller trusted base, not an optimization.
+
+**Measured once.** The [2026-11-30 run](../evidence/2026-11-30-stream-proofs.md) of these 46
+cases, 15 repetitions, found every verdict in agreement. Exporting cost a per-case median of
+1.87–6.37x `verify_stream` on the proved cases, and checking 0.841–1.74x. Every median call
+took under 11 ms. These are small synthetic cases; no performance claim follows.
