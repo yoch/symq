@@ -123,7 +123,9 @@ def sat_staged(left: Circuit, right: Circuit, contract: Contract, seconds: float
     finally:
         solver.delete()
         lap("cleanup")
-    return {"outcome": outcome if clock() < deadline else "timeout", "stage": stage,
+    if outcome in ("equivalent", "different") and clock() >= deadline:
+        outcome, stage = "timeout", "late"  # decided, but after the deadline: censored
+    return {"outcome": outcome, "stage": stage,
             "stages": stages, "variables": encoder.next_variable - 1, "clauses": len(clauses)}
 
 
@@ -140,19 +142,25 @@ def zdd_staged(left: Circuit, right: Circuit, budget: Budget) -> dict:
         marks.append(clock())
         stages[name] = marks[-1] - marks[-2]
 
-    algebra = make_algebra("zdd-native", left.width, budget)
+    try:
+        algebra = make_algebra("zdd-native", left.width, budget)
+    except ResourceLimitExceeded as error:
+        lap("manager")
+        return {"outcome": "resource_exceeded", "stage": str(error.resource), "stages": stages,
+                "nodes": None}
     lap("manager")
     try:
         outputs_left = simulate(left, algebra)
         lap("simulate_left")
         outputs_right = simulate(right, algebra)
         lap("simulate_right")
+        # The comparison calls the native xor/min_monomial, which enforce the same budget.
+        result = _compare(algebra, left, right, outputs_left, outputs_right, algebra.stats)
+        lap("compare")
     except ResourceLimitExceeded as error:
-        lap("simulate_left" if "simulate_left" not in stages else "simulate_right")
+        lap(next(name for name in ZDD_STAGES[1:] if name not in stages))
         return {"outcome": "resource_exceeded", "stage": str(error.resource), "stages": stages,
                 "nodes": algebra.node_count}
-    result = _compare(algebra, left, right, outputs_left, outputs_right, algebra.stats)
-    lap("compare")
     info = algebra.cache_info()
     return {"outcome": "equivalent" if result.equivalent else "different", "stage": None,
             "stages": stages, "nodes": algebra.node_count,
@@ -216,17 +224,35 @@ def _trial(engine: str, mode: str, case: dict, seconds: float, max_nodes: int) -
     return record
 
 
+def _cap_address_space(limit: int) -> None:
+    """Cap the address space at ``limit``, never above an existing hard limit; best effort."""
+    try:
+        import resource
+    except ImportError:  # not POSIX: run without the cap
+        return
+    try:
+        _, hard = resource.getrlimit(resource.RLIMIT_AS)
+        cap = limit if hard == resource.RLIM_INFINITY else min(limit, hard)
+        resource.setrlimit(resource.RLIMIT_AS, (cap, hard))
+    except (ValueError, OSError):  # a stricter limit is already in force
+        pass
+
+
 def _peak_rss_kib() -> int | None:
     try:
         import resource
     except ImportError:  # not POSIX
         return None
-    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    peak = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    return peak // 1024 if sys.platform == "darwin" else peak  # bytes on macOS, KiB on Linux
 
 
 def run(*, source: str, partition: str, repetitions: int, seconds: float, max_nodes: int,
         seed: int, engines: tuple[str, ...], only: tuple[str, ...] | None = None,
         progress: bool = True) -> dict:
+    from datetime import UTC, datetime
+
+    started_utc = datetime.now(UTC).isoformat(timespec="seconds")
     cases = [case for case in _cases(source, partition) if only is None or case["id"] in only]
     if only is not None and len(cases) != len(set(only)):
         raise ValueError("unknown pair identifier in only=")
@@ -257,6 +283,8 @@ def run(*, source: str, partition: str, repetitions: int, seconds: float, max_no
                           "engines": list(engines), "warmup": 1,
                           "only": None if only is None else sorted(only),
                           "address_space_bytes": ADDRESS_SPACE_BYTES},
+        "started_utc": started_utc,
+        "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "environment": machine(),
         "receipt": receipt(),
         "peak_rss_kib": _peak_rss_kib(),
@@ -327,7 +355,16 @@ def report(record: dict) -> str:
 
 
 def _range(values: list[float]) -> str:
+    if not values:
+        return "n/a (no decisive cell)"
     return f"{statistics.median(values):.3f} (range {min(values):.3f}–{max(values):.3f})"
+
+
+def _censoring_reason(engine: str, trial: dict) -> str:
+    """The limit that censored a trial: ``time`` for any SAT stage, else the native resource."""
+    if engine == "sat":
+        return "time"
+    return str(trial.get("stage") or "unknown")
 
 
 def evidence(record: dict) -> str:
@@ -345,7 +382,7 @@ def evidence(record: dict) -> str:
         counts = ", ".join(f"{name} {count}" for name, count in sorted(classes.items()))
         lines.append(f"- `{engine}`: {len(cells)} cells; dominant stage: {counts}; "
                      f"staged/public median ratio {_range(ratios)}.")
-        if engine == "sat":
+        if engine == "sat" and any(s["shares"] for _, s in summaries):
             decided = [(c, s) for c, s in summaries if s["shares"]]
             front = [sum(s["stages"][k] or 0.0 for k in ("validate", "encode", "load"))
                      for _, s in decided]
@@ -358,8 +395,9 @@ def evidence(record: dict) -> str:
             lines.append(f"  - equivalent pairs whose time is dominated by search: "
                          f"{searched} of {len(equivalent)}.")
         censored = sorted(cell["id"] for cell, s in summaries if not s["shares"])
-        reasons = sorted({t.get("stage") for cell in cells for t in cell["staged"] + cell["public"]
-                          if t["outcome"] not in ("equivalent", "different")} - {None})
+        reasons = sorted({_censoring_reason(engine, t) for cell in cells if cell["id"] in censored
+                          for t in cell["staged"] + cell["public"]
+                          if t["outcome"] not in ("equivalent", "different")})
         if censored:
             lines.append(f"  - censored on every trial ({', '.join(reasons)} limit): "
                          + ", ".join(f"`{name}`" for name in censored) + ".")
@@ -391,14 +429,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.partition == "holdout" and not args.allow_holdout:
         parser.error("the holdout partition is frozen; pass --allow-holdout only in a "
                      "predeclared confirmatory run")
+    if args.partition == "holdout" and args.source != "families":
+        parser.error("the holdout exists only for the generated families: use --source families")
     if args.repetitions < 1 or args.seconds <= 0:
         parser.error("repetitions and seconds must be positive")
-    try:
-        import resource
-    except ImportError:  # not POSIX: run without the address-space cap
-        pass
-    else:
-        resource.setrlimit(resource.RLIMIT_AS, (ADDRESS_SPACE_BYTES, ADDRESS_SPACE_BYTES))
+    _cap_address_space(ADDRESS_SPACE_BYTES)
     record = run(source=args.source, partition=args.partition, repetitions=args.repetitions,
                  seconds=args.seconds, max_nodes=args.max_nodes, seed=args.seed,
                  engines=tuple(args.engines))
