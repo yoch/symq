@@ -177,3 +177,39 @@ def test_the_published_summary_and_tables_are_regenerated_from_the_record():
     text = PAGE.read_text("utf-8")
     assert _block(text, "summary") == stage_profile.evidence(record).strip()
     assert _block(text, "tables") == stage_profile.report(record).strip()
+
+
+@pytest.mark.native
+def test_a_budget_exhausted_during_the_comparison_is_censored_not_raised(monkeypatch, manifest):
+    import symq.equivalence
+    from symq.errors import ResourceLimitExceeded
+
+    pair = next(p for p in perf_families.pairs("development", manifest=manifest)
+                if p.id == "mcx-cascade-seed29-width8-mutant")
+
+    def exhausted(*args, **kwargs):
+        raise ResourceLimitExceeded("nodes", 1, 2)
+
+    monkeypatch.setattr(symq.equivalence, "_compare", exhausted)
+    record = stage_profile.zdd_staged(pair.left, pair.right, Budget(max_seconds=10.0))
+    assert record["outcome"] == "resource_exceeded" and record["stage"] == "nodes"
+    assert "compare" in record["stages"]
+
+
+def test_the_summary_survives_engines_without_a_decisive_cell():
+    censored = {"outcome": "resource_exceeded", "stage": "nodes", "stages": {}, "seconds": 1.0}
+    timeout = {"outcome": "timeout", "stage": "solve", "stages": {}, "seconds": 1.0}
+    record = {"configuration": {"engines": ["sat", "zdd-native"]}, "cells": [
+        {"id": "a", "engine": "zdd-native", "expected": "equivalent", "width": 2,
+         "staged": [censored], "public": [censored]},
+        {"id": "a", "engine": "sat", "expected": "equivalent", "width": 2,
+         "staged": [timeout], "public": [timeout]}]}
+    text = stage_profile.evidence(record)
+    assert "no decisive cell" in text
+    assert "(nodes limit): `a`" in text and "(time limit): `a`" in text
+
+
+def test_a_holdout_run_must_use_the_family_source():
+    with pytest.raises(SystemExit) as raised:
+        stage_profile.main(["--partition", "holdout", "--allow-holdout", "--repetitions", "1"])
+    assert raised.value.code == 2
