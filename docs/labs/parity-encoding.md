@@ -5,10 +5,10 @@ answers the same question as `symq.sat.check_sat_equivalence`, under the same `C
 the same three outcomes. It changes only how the CNF is built. No default, engine choice, proof
 path or stable API uses it.
 
-**Status.** Implemented and tested. Only a one-repetition smoke run of the measurement harness
-has been made, to check that it runs. That run is not a measurement, so this page makes **no
-performance claim**. The predeclared development run (15 repetitions) has not been made, and the
-frozen holdout has not been timed.
+**Status.** Implemented, tested and measured once. The predeclared 15-repetition development run
+is recorded on the [evidence page of 30 November 2026](../evidence/2026-11-30-parity-encoding.md):
+**the stop rule is not met.** Both policies have a geometric-mean gain of about 3.57x, but one
+sub-millisecond case is slower than the declared bound. The holdout is therefore not timed.
 
 ## What it builds
 
@@ -148,7 +148,7 @@ canonicalizations separately (draft PR #306).
   - invalid inputs raise whatever the budget;
   - without a deadline the formula is loaded in one piece.
 
-## Measurement protocol (not yet run)
+## Measurement protocol
 
 `python -m benchmarks.parity_encoding` measures the protocol of the 2026-11-30 amendment of the
 [performance roadmap](https://github.com/yoch/symq/pull/302):

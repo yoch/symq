@@ -146,3 +146,26 @@ def test_a_one_repetition_smoke_run_records_sizes_outcomes_and_provenance():
             assert trial["outcome"] == cell["expected"]
             assert cell["warmup"][arm] == cell["expected"]
     assert bench.decision(record)["complete"] is False
+
+
+def test_the_evidence_page_is_regenerated_from_its_checksummed_record():
+    import hashlib
+    from pathlib import Path
+
+    evidence = Path(__file__).resolve().parents[1] / "docs" / "evidence"
+    record_path = evidence / "data" / "2026-11-30-parity-encoding" / "parity-encoding.json"
+    sums = dict(reversed(line.split()) for line in
+                (record_path.parent / "SHA256SUMS").read_text("utf-8").splitlines() if line)
+    assert hashlib.sha256(record_path.read_bytes()).hexdigest() == sums[record_path.name]
+    text = record_path.read_text("utf-8")
+    assert "/home/" not in text and "/tmp/" not in text and "/root" not in text
+    record = json.loads(text)
+    assert record["receipt"]["git_dirty"] is False
+    assert record["configuration"]["repetitions"] == 15
+    page = (evidence / "2026-11-30-parity-encoding.md").read_text("utf-8")
+    start, end = "<!-- parity-encoding:report -->\n", "<!-- /parity-encoding:report -->"
+    block = page.split(start, 1)[1].split(end, 1)[0].strip()
+    assert block == bench.report(record).strip()
+    result = bench.decision(record)
+    assert result["complete"] and result["cases"] == bench.DECLARED_CASES
+    assert not any(arm["meets_rule"] for arm in result["arms"].values())
