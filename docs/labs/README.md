@@ -22,3 +22,4 @@
 - [Formal runtime exact-head evidence and trust boundaries](../evidence/formal-runtime-20261103.md)
 - [32 general Lean runtime theorems and exact qualification](../evidence/formal-runtime-20261103b.md)
 - [54 verified Lean model statements and Python snapshot qualification](../evidence/formal-runtime-20261103c.md)
+- [Parity-form miter encoding (roadmap lot S4; no performance claim)](parity-encoding.md)
