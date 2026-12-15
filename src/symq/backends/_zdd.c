@@ -832,10 +832,14 @@ static int product_rec(Manager *m, uint32_t left, uint32_t right, uint32_t *out)
 
 /* --------------------------------------------------------- construction */
 
+/* ``terms`` holds ``count`` distinct masks and is reordered and rewritten in place: each level
+ * partitions it (terms without the level's bit first) and clears that bit in the others, so the
+ * two cofactors are contiguous slices and no level allocates. The caller owns the buffer and must
+ * not read it afterwards. The result depends only on the set of masks, not on their order. */
 static int build_rec(Manager *m, uint64_t *terms, uint32_t count, uint32_t level,
                      uint32_t *out)
 {
-    uint32_t split = 0, lo, hi;
+    uint32_t lo_end = 0, lo, hi;
     uint64_t bit;
 
     if (count == 0) {
@@ -848,52 +852,34 @@ static int build_rec(Manager *m, uint64_t *terms, uint32_t count, uint32_t level
     }
     bit = m->var_of_level[level];
     for (uint32_t i = 0; i < count; i++) {
-        if (terms[i] & bit) {
-            split++;
+        if ((terms[i] & bit) == 0) {
+            uint64_t tmp = terms[lo_end];
+            terms[lo_end] = terms[i];
+            terms[i] = tmp;
+            lo_end++;
         }
     }
-    if (split == 0) {
+    if (lo_end == count) {
         return build_rec(m, terms, count, level + 1, out);
     }
-    if (split == count) {
-        for (uint32_t i = 0; i < count; i++) {
-            terms[i] ^= bit;
-        }
-        if (build_rec(m, terms, count, level + 1, &lo) < 0) {
+    for (uint32_t i = lo_end; i < count; i++) {
+        terms[i] ^= bit;
+    }
+    if (lo_end == 0) {
+        if (build_rec(m, terms, count, level + 1, &hi) < 0) {
             return -1;
         }
-        if (lo == 0) {
+        if (hi == 0) {
             *out = 0;
             return 0;
         }
-        return mk(m, level, 0, lo, out);
-    }    {
-        uint64_t *lower = malloc((size_t)(count - split) * sizeof(uint64_t));
-        uint64_t *upper = malloc((size_t)split * sizeof(uint64_t));
-
-        if (lower == NULL || upper == NULL) {
-            free(lower);
-            free(upper);
-            m->error_nomem = 1;
-            return -1;
-        }
-        for (uint32_t i = 0, a = 0, b = 0; i < count; i++) {
-            if (terms[i] & bit) {
-                upper[b++] = terms[i] ^ bit;
-            } else {
-                lower[a++] = terms[i];
-            }
-        }
-        if (build_rec(m, lower, count - split, level + 1, &lo) < 0
-            || build_rec(m, upper, split, level + 1, &hi) < 0) {
-            free(lower);
-            free(upper);
-            return -1;
-        }
-        free(lower);
-        free(upper);
-        return mk(m, level, lo, hi, out);
+        return mk(m, level, 0, hi, out);
     }
+    if (build_rec(m, terms, lo_end, level + 1, &lo) < 0
+        || build_rec(m, terms + lo_end, count - lo_end, level + 1, &hi) < 0) {
+        return -1;
+    }
+    return mk(m, level, lo, hi, out);
 }
 
 /* ------------------------------------------------------------- methods */
@@ -2697,7 +2683,9 @@ static PyObject *manager_simulate_hmr(Manager *m, PyObject *args)
     for (Py_ssize_t i = 0; i < ops.size && status == 0; i++) {
         uint32_t op = ops.data[i], start = offsets.data[i], stop = offsets.data[i + 1];
         uint32_t value = 0, factor = 1, target = indices.data[stop - 1];
-        if (check_time(m) < 0) { status = -1; break; }
+        /* As in ``simulate``: once per operation for a short program, every 64 otherwise. The
+         * recursions of a long operation still check through ``tick``. */
+        if ((ops.size <= 64 || ((i + 1) & 63) == 0) && check_time(m) < 0) { status = -1; break; }
         if (op == 2) {
             value = state.data[target];
             coefficients[events++] = value;
