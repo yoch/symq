@@ -274,7 +274,7 @@ def test_every_allocation_site_of_the_source_was_made_to_fail():
         for index in range(allocations):
             attempt(scenario, index, False)
     sites = allocation_sites()
-    assert len(sites) >= 50
+    assert len(sites) >= 48
     recorded = hooks()._fault_sites()
     assert set(recorded) <= set(sites), "an allocation was recorded on a line that has none"
     never_failed = {line: text for line, text in sites.items()

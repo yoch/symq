@@ -173,17 +173,25 @@ class Circuit:
         if type(assignment) is not int or not 0 <= assignment < (1 << self.width):
             raise ValueError("assignment outside circuit width")
         value = assignment
+        # Controls first, target last; a gate fires when no control bit is 0. This for/else loop
+        # replaces ``*controls, target`` (a list per gate) and ``all`` over a generator.
         if check is None:
             for gate in self.gates:
-                *controls, target = gate.qubits
-                if all(value & (1 << c) for c in controls):
-                    value ^= 1 << target
+                qubits = gate.qubits
+                for control in qubits[:-1]:
+                    if not value >> control & 1:
+                        break
+                else:
+                    value ^= 1 << qubits[-1]
             return value
         for gate in self.gates:
             check()
-            *controls, target = gate.qubits
-            if all(value & (1 << c) for c in controls):
-                value ^= 1 << target
+            qubits = gate.qubits
+            for control in qubits[:-1]:
+                if not value >> control & 1:
+                    break
+            else:
+                value ^= 1 << qubits[-1]
         return value
 
     def symbolic(self) -> tuple[ANF, ...]:
