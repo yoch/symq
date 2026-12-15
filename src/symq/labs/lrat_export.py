@@ -103,6 +103,7 @@ def elaborate_drup(cnf: str, drup: list[str], *, limits: kernel.Limits | None = 
         lines.append(line)
     proof = ''.join(lines)
     meter.tick()
+    meter.check_time()
     return proof
 
 
@@ -209,6 +210,7 @@ def prove_cnf(cnf: str, *, budget=None, limits: kernel.Limits | None = None) -> 
     try:
         guard.check_time()
         meter.tick()
+        meter.check_time()
     except (kernel.ProofLimit, ResourceLimitExceeded) as error:
         result = {'status': 'inconclusive', 'reason': str(error), 'independent_unsat_checked': False}
     result['seconds'] = time.perf_counter() - started
