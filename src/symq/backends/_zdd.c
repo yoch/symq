@@ -558,8 +558,9 @@ static int cache_grow(Manager *m)
     uint32_t capacity;
     CacheEntry *table;
 
-    /* Only the lossless path calls this. Lossy growth replaces the table (see cache_put),
-     * because its entries need no rehash. */
+    /* Only the lossless path calls this. Lossy growth (see cache_put) copies its entries
+     * direct-mapped, without probing; doubling a power of two maps no two entries to one slot,
+     * so the copy loses none (later stores still overwrite, as in any direct-mapped table). */
     if (m->cache_capacity >= TABLE_CAPACITY_LIMIT) {
         return record_limit_count(m, "cache entries", (int64_t)TABLE_CAPACITY_LIMIT,
                                   (int64_t)m->cache_used + 1, 0);
@@ -652,17 +653,23 @@ static inline int cache_put(Manager *m, uint32_t op, uint32_t a, uint32_t b, uin
 
     if (m->cache_lossy) {
         /* The limit is a *ceiling*, not a reservation: the table starts at 2 048 entries and
-         * doubles (rehashing in place) until it reaches ``cache_wanted``, after which it is
+         * doubles until it reaches ``cache_wanted``, after which it is
          * fixed and a store overwrites its slot. A short run therefore never allocates or
          * touches memory sized for a long one, and a long run still stays under the bound. */
         if (cache_ensure(m) < 0) {
             return -1;
         }
         entry = &m->cache[cache_hash(op, a, b) & (m->cache_capacity - 1)];
-        /* Growth is demand-driven and *does not rehash*: in this mode a dropped entry only
-         * costs recomputation, so a table that is three quarters full is replaced by an empty
-         * one twice as large (up to the configured ceiling). A short run therefore never
-         * allocates or touches memory sized for a long one. */
+        /* Growth is demand-driven up to ``cache_wanted``: when three quarters of the slots are
+         * used, every entry is copied into the table twice as large in one direct-mapped pass,
+         * without probing. Both capacities are powers of two, so old slot ``s`` maps to ``s`` or
+         * ``s`` + old capacity and no two entries meet: all survive the growth instead of being
+         * dropped with the old table. Results never depend on it either way: a
+         * dropped entry is recomputed to the same hash-consed node. Since ``cache_used`` is no
+         * longer reset, the table reaches ``cache_wanted`` sooner than when growth emptied it.
+         * Like the ``memset`` of the new table, the copy is O(old capacity) and reads no clock:
+         * with a very large ``cache_limit`` one growth can run past the deadline by its own
+         * duration before the next ``tick`` sees it. */
         if (entry->value == NODE_NONE) {
             m->cache_used++;
         }
@@ -689,10 +696,28 @@ static inline int cache_put(Manager *m, uint32_t op, uint32_t a, uint32_t b, uin
                     return -1;
                 }
                 memset(table, 0xFF, (size_t)capacity * sizeof(CacheEntry));
+                {
+                    uint32_t new_mask = capacity - 1;
+                    uint32_t kept = 0;
+
+                    for (uint32_t i = 0; i < m->cache_capacity; i++) {
+                        const CacheEntry *old = &m->cache[i];
+
+                        if (old->value != NODE_NONE) {
+                            CacheEntry *dst =
+                                &table[cache_hash(old->op, old->a, old->b) & new_mask];
+
+                            if (dst->value == NODE_NONE) {
+                                kept++;
+                            }
+                            *dst = *old;
+                        }
+                    }
+                    m->cache_used = kept;
+                }
                 free(m->cache);
                 m->cache = table;
                 m->cache_capacity = capacity;
-                m->cache_used = 0;
             }
         }
         return 0;
@@ -847,10 +872,15 @@ static int product_rec(Manager *m, uint32_t left, uint32_t right, uint32_t *out)
 
 /* --------------------------------------------------------- construction */
 
+/* ``terms`` holds ``count`` distinct masks and is reordered in place: each level partitions it
+ * (terms without the level's bit first), so the two cofactors are contiguous slices and no level
+ * allocates. The level's bit is left set in the high slice: no deeper level reads it, and a leaf
+ * is 1 whatever bits remain. The caller owns the buffer and must not read it afterwards. The
+ * result depends only on the set of masks, not on their order. */
 static int build_rec(Manager *m, uint64_t *terms, uint32_t count, uint32_t level,
                      uint32_t *out)
 {
-    uint32_t split = 0, lo, hi;
+    uint32_t lo_end = 0, lo, hi;
     uint64_t bit;
 
     if (count == 0) {
@@ -863,52 +893,31 @@ static int build_rec(Manager *m, uint64_t *terms, uint32_t count, uint32_t level
     }
     bit = m->var_of_level[level];
     for (uint32_t i = 0; i < count; i++) {
-        if (terms[i] & bit) {
-            split++;
+        if ((terms[i] & bit) == 0) {
+            uint64_t tmp = terms[lo_end];
+            terms[lo_end] = terms[i];
+            terms[i] = tmp;
+            lo_end++;
         }
     }
-    if (split == 0) {
+    if (lo_end == count) {
         return build_rec(m, terms, count, level + 1, out);
     }
-    if (split == count) {
-        for (uint32_t i = 0; i < count; i++) {
-            terms[i] ^= bit;
-        }
-        if (build_rec(m, terms, count, level + 1, &lo) < 0) {
+    if (lo_end == 0) {
+        if (build_rec(m, terms, count, level + 1, &hi) < 0) {
             return -1;
         }
-        if (lo == 0) {
+        if (hi == 0) {
             *out = 0;
             return 0;
         }
-        return mk(m, level, 0, lo, out);
-    }    {
-        uint64_t *lower = malloc((size_t)(count - split) * sizeof(uint64_t));
-        uint64_t *upper = malloc((size_t)split * sizeof(uint64_t));
-
-        if (lower == NULL || upper == NULL) {
-            free(lower);
-            free(upper);
-            m->error_nomem = 1;
-            return -1;
-        }
-        for (uint32_t i = 0, a = 0, b = 0; i < count; i++) {
-            if (terms[i] & bit) {
-                upper[b++] = terms[i] ^ bit;
-            } else {
-                lower[a++] = terms[i];
-            }
-        }
-        if (build_rec(m, lower, count - split, level + 1, &lo) < 0
-            || build_rec(m, upper, split, level + 1, &hi) < 0) {
-            free(lower);
-            free(upper);
-            return -1;
-        }
-        free(lower);
-        free(upper);
-        return mk(m, level, lo, hi, out);
+        return mk(m, level, 0, hi, out);
     }
+    if (build_rec(m, terms, lo_end, level + 1, &lo) < 0
+        || build_rec(m, terms + lo_end, count - lo_end, level + 1, &hi) < 0) {
+        return -1;
+    }
+    return mk(m, level, lo, hi, out);
 }
 
 /* ------------------------------------------------------------- methods */
