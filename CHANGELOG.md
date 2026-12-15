@@ -8,6 +8,32 @@ that applies from the first release is the [stability policy](docs/stability.md)
 
 ### Summary
 
+Nothing changes yet for a user of the classical core (`symq`, `symq.sat` and the commands
+`check`, `anf`, `doctor`): no interface, option or verdict changes, and the
+[stability policy](docs/stability.md) is unchanged. The entries below rework internal loops of
+the ZDD engines, of the circuit simulator and of the LRAT laboratory; the ZDD nodes they build
+are unchanged. None of this is a performance claim.
+
+### Changed
+
+- The pure-Python ZDD product (`symq.backends.zdd`) recurses on one operand only when the top
+  variables of the two operands differ, and the native core builds a diagram from terms by
+  partitioning them in place rather than into new arrays at each level. The nodes built are
+  unchanged, and so are the cache entries and step counts of the Python product (#313).
+- With `cache_limit`, the native operation cache keeps its entries when its table grows instead
+  of starting empty, so `cache_info()` can report fewer misses than in 0.4.0 (#313).
+- `Circuit.run` reads the controls of a gate in one pass; its results and its calls to `check`
+  are unchanged (#313).
+- `symq.labs.lrat_rup`: the proof meter reads the clock on its first visit and then every 256
+  visits, instead of on every visit, and the checker, `labs.lrat_export.elaborate_drup`,
+  `prove_cnf` and `labs.lrat_lean.emit_lean` read it once more before returning a positive
+  result, which therefore never comes after the deadline. An invalid step found after the
+  deadline but before the next read is reported as `invalid` instead of `inconclusive` (#313).
+
+## [0.4.0] — 2026-11-13
+
+### Summary
+
 0.4.0 is a hardening release: it closes defects found in an audit of 0.3.0, mostly in how a
 computation that cannot conclude, or a result that is published, is bounded and identified. No
 `equivalent` or `different` verdict is reversed; a budgeted call that 0.3.0 completed by
@@ -886,7 +912,8 @@ release is 0.2.0.
   `sparse` and `zdd` on the 11 DEV and holdout QCEC circuits; the GF(2¹²) laboratory and the
   packed phase ledger were not ported.
 
-[Unreleased]: https://github.com/yoch/symq/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/yoch/symq/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/yoch/symq/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/yoch/symq/compare/v0.2.0...v0.3.0
 [0.2.1]: https://github.com/yoch/symq/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/yoch/symq/compare/d18e0183f8a3279e79757ffd75bd285da5323bb3...v0.2.0
