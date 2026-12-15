@@ -57,9 +57,13 @@ The grammar rejects RAT-only additions, deletions, extensions, tautological or
 duplicate-literal clauses, forward/missing hints, noncanonical integer tokens and
 truncated traces. It accepts a stricter subset than general LRAT. RUP can express
 resolution refutations, but a producer's arbitrary DRAT trace need not be RUP;
-unsupported traces fail closed. The elaborator ignores validated DRUP deletion
-lines, retaining a stronger database of already implied clauses. Its output still
-must pass the independent checker. No hidden incremental assumptions are used.
+unsupported traces fail closed. The default elaborator (`method="watched"`, see
+[DRUP-to-LRAT elaboration](lrat-elaboration.md)) applies validated DRUP deletions
+to its search database only. It restores them if a lemma then fails to be RUP, and
+trims the emitted trace to the lemmas the final empty clause reaches.
+`method="scan"` keeps the earlier behaviour, which ignores deletions and retains
+every lemma. Either output still must pass the independent checker. No hidden
+incremental assumptions are used.
 
 ## Source-level theorem and API
 
