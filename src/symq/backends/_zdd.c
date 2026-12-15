@@ -558,8 +558,8 @@ static int cache_grow(Manager *m)
     uint32_t capacity;
     CacheEntry *table;
 
-    /* Only the lossless path calls this. Lossy growth replaces the table (see cache_put),
-     * because its entries need no rehash. */
+    /* Only the lossless path calls this. Lossy growth (see cache_put) copies its entries
+     * direct-mapped, without probing: a slot collision there only drops an entry. */
     if (m->cache_capacity >= TABLE_CAPACITY_LIMIT) {
         return record_limit_count(m, "cache entries", (int64_t)TABLE_CAPACITY_LIMIT,
                                   (int64_t)m->cache_used + 1, 0);
@@ -652,17 +652,20 @@ static inline int cache_put(Manager *m, uint32_t op, uint32_t a, uint32_t b, uin
 
     if (m->cache_lossy) {
         /* The limit is a *ceiling*, not a reservation: the table starts at 2 048 entries and
-         * doubles (rehashing in place) until it reaches ``cache_wanted``, after which it is
+         * doubles until it reaches ``cache_wanted``, after which it is
          * fixed and a store overwrites its slot. A short run therefore never allocates or
          * touches memory sized for a long one, and a long run still stays under the bound. */
         if (cache_ensure(m) < 0) {
             return -1;
         }
         entry = &m->cache[cache_hash(op, a, b) & (m->cache_capacity - 1)];
-        /* Growth is demand-driven and *does not rehash*: in this mode a dropped entry only
-         * costs recomputation, so a table that is three quarters full is replaced by an empty
-         * one twice as large (up to the configured ceiling). A short run therefore never
-         * allocates or touches memory sized for a long one. */
+        /* Growth is demand-driven up to ``cache_wanted``: when three quarters of the slots are
+         * used, every entry is copied into the table twice as large in one direct-mapped pass,
+         * without probing. Both capacities are powers of two, so old slot ``s`` maps to ``s`` or
+         * ``s`` + old capacity and no two entries meet: all survive the growth instead of being
+         * dropped with the old table. Results never depend on it either way: a
+         * dropped entry is recomputed to the same hash-consed node. Since ``cache_used`` is no
+         * longer reset, the table reaches ``cache_wanted`` sooner than when growth emptied it. */
         if (entry->value == NODE_NONE) {
             m->cache_used++;
         }
@@ -689,10 +692,28 @@ static inline int cache_put(Manager *m, uint32_t op, uint32_t a, uint32_t b, uin
                     return -1;
                 }
                 memset(table, 0xFF, (size_t)capacity * sizeof(CacheEntry));
+                {
+                    uint32_t new_mask = capacity - 1;
+                    uint32_t kept = 0;
+
+                    for (uint32_t i = 0; i < m->cache_capacity; i++) {
+                        const CacheEntry *old = &m->cache[i];
+
+                        if (old->value != NODE_NONE) {
+                            CacheEntry *dst =
+                                &table[cache_hash(old->op, old->a, old->b) & new_mask];
+
+                            if (dst->value == NODE_NONE) {
+                                kept++;
+                            }
+                            *dst = *old;
+                        }
+                    }
+                    m->cache_used = kept;
+                }
                 free(m->cache);
                 m->cache = table;
                 m->cache_capacity = capacity;
-                m->cache_used = 0;
             }
         }
         return 0;
