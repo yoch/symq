@@ -532,9 +532,6 @@ def elaborate_drup_report(cnf: str, drup: list[str], *, limits: kernel.Limits | 
         report = {'method': 'scan', 'trimmed': False, 'emitted_steps': proof.count('\n')}
     else:
         proof, report = _elaborate_watched(cnf, drup, meter, trimmed)
-    # ``Meter.tick`` reads the clock only every 256 visits: read it once the proof is built so a
-    # deadline that passed since the last amortized read is never returned as a proof.
-    meter.check_time()
     report.update(lrat=proof, bytes=len(proof), visits=meter.visits)
     return report
 

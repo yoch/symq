@@ -72,7 +72,7 @@ The block and the table below are regenerated from the record by
 - **Later kernel change (note of 2026-12-15).** "Unchanged" refers to the measured commit
   `6fd1ba1`. Since then, [#313](https://github.com/yoch/symq/pull/313) changed `lrat_rup.Meter`:
   `tick` now reads the clock once every 256 visits, and every producer reads it once its result
-  is built. `elaborate_drup_report` now does too. Both arms share the meter, and the run was not
+  is built; the watched elaboration now does too. Both arms share the meter, and the run was not
   repeated after that change.
 
 ## Table
