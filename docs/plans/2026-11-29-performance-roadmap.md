@@ -370,29 +370,39 @@ A development run is informative only. The decision is a **single** run on the 2
 pairs of `benchmarks/perf_families_manifest.json`, the first and only time they are timed for
 P1. It happens after the policy commit.
 
-## Status — 2026-11-30
+## Status — 2026-12-15
 
-Each implemented lot is a draft PR, not merged. Its outcome is a 15-repetition run on one idle
-machine, read against the stop rule above or, from S3 on, the protocol amendment. Every run is on
-development material, except P1's single confirmatory holdout run.
+Each lot was a draft PR. Its outcome is a 15-repetition run on one idle machine, read against the
+stop rule above or, from S3 on, the protocol amendment. Every run is on development material,
+except P1's single confirmatory holdout run.
 
-| Lot | Draft PR | Outcome |
-| --- | --- | --- |
-| M0 | [#303](https://github.com/yoch/symq/pull/303) | Families frozen: 36 development and 27 holdout pairs. On 45 development cells, SAT time is search on 37, and on all 17 equivalent pairs. Validation, encoding and loading together take at most 4.6 ms. `zdd-native` is sub-millisecond, or limited by one exploding diagram. |
-| R1 | [#304](https://github.com/yoch/symq/pull/304) (stacked on #303) | Stop rule **not met**. SAT refutes 23/24 different pairs, median ratio 0.145, but two millisecond-scale equivalent cells exceed the 1.10 worst-case bound. `zdd-native` fails all three conditions. A size-gated pre-pass is a new hypothesis for P1. |
-| S2 | [#306](https://github.com/yoch/symq/pull/306) | Stop rule **not met** by any of the eight combinations: median case ratio 0.975–1.028, with large but confined gains. The `reference` arm, which emits the identical CNF, itself has 2 of 46 cases above 1.10: the worst-case condition sits near the noise floor. |
-| C1 | [#305](https://github.com/yoch/symq/pull/305) | Stop rule **met**: median elaboration ratio 0.0378 over the 8 miter formulas, all 495 traces accepted by the unchanged kernel. |
-| S3 | [#309](https://github.com/yoch/symq/pull/309) (stacked on #303) | Stop rule **not met**: isolated CaDiCaL's median ratio is 1.431 on the 8 solve-dominated cells, against at most 0.80. 5 of 8 cells are slower than the 1.100 bound. The worker's start-up and transport cost 48–56 ms per call. The module stays opt-in research. |
-| S4 | [#310](https://github.com/yoch/symq/pull/310) (stacked on #303) | Stop rule **not met**. The geometric-mean gain is 3.57x for both policies, against 1.2x required. But `qcec-rd73-final-x-mutant` (0.90 ms) is above the 1.150 A/A bound: 1.260 with `whole`, 1.200 with `nearest`. No holdout run, as declared. |
-| C2 | [#311](https://github.com/yoch/symq/pull/311) (stacked on #305) | No stop rule. All 46 verdicts agree, and every bundle is accepted and deterministic. Per-case median export/verify is 1.87–6.37x on the proved cases, and check/verify 0.841–1.74x. Every median call takes under 11 ms. |
-| Z1 | [#312](https://github.com/yoch/symq/pull/312) | Stop rule **not met**: median gain −1.7 %, against at least 5 %. `c2_181` is at 1.117, above the 1.100 bound. Results, node ids and misses are identical to the base. |
-| Z2 | [#307](https://github.com/yoch/symq/pull/307) (stacked on #303) | **No limit recommended**; the lossless cache stays. Every limit leaves trials of the Cuccaro n12 pairs (identity order) undecided in 5 s. At 2^22 that is 3 of 15 trials of one pair, with peak RSS cut from about 800 to 125 MiB. With `order="auto"`, no cache grows beyond 2^18. |
-| P1 | [#308](https://github.com/yoch/symq/pull/308) (stacked on #304) | Rule **not met** on the single holdout run. The maximum regret is 2.619, against at least 6,979 for every baseline. The median regret is 1.392, above `zdd_auto`'s 1.314. The development run, which is informative, is not met either: 1.498 against `zdd_identity`'s 1.000. Not recommended; stays opt-in research. |
+The decisions below were taken on 2026-12-15 with an independent reviewer, who agreed with each.
+The rule decides: a lot whose rule failed is closed, even when part of its result looks useful.
+Keeping such a module "for its capability" would re-read the rule after the fact; a capability
+goal would be a new lot with its own criteria. A closed PR keeps its branch, so its measured
+commit and record stay reachable; the full rule and outcome are in its description.
+
+| Lot | PR | Outcome | Decision |
+| --- | --- | --- | --- |
+| M0 | [#303](https://github.com/yoch/symq/pull/303) | Families frozen: 36 development and 27 holdout pairs. On 45 development cells, SAT time is search on 37, and on all 17 equivalent pairs. Validation, encoding and loading together take at most 4.6 ms. `zdd-native` is sub-millisecond, or limited by one exploding diagram. | **Merged.** Infrastructure that Z2, C2 and any later lot reuse. |
+| R1 | [#304](https://github.com/yoch/symq/pull/304) | Stop rule **not met**. SAT refutes 23/24 different pairs, median ratio 0.145, but two millisecond-scale equivalent cells exceed the 1.10 worst-case bound. `zdd-native` fails all three conditions. | **Closed.** Measured at `dd8809f`; record `refutation-prepass.json`, SHA-256 `aa3863fd…`. |
+| S2 | [#306](https://github.com/yoch/symq/pull/306) | Stop rule **not met** by any of the eight combinations: median case ratio 0.975–1.028, with large but confined gains. The `reference` arm, which emits the identical CNF, itself has 2 of 46 cases above 1.10: the worst-case condition sits near the noise floor. | **Closed.** Measured at `6ee01dc`; record `encoder-options.json.gz`, SHA-256 `34cdf14d…`. |
+| C1 | [#305](https://github.com/yoch/symq/pull/305) | Stop rule **met**: median elaboration ratio 0.0378 over the 8 miter formulas, all 495 traces accepted by the kernel as of the measured commit `6fd1ba1`. #313 has since changed `lrat_rup.Meter`, which both arms share; the run was not repeated. | **Merged.** |
+| S3 | [#309](https://github.com/yoch/symq/pull/309) | Stop rule **not met**: isolated CaDiCaL's median ratio is 1.431 on the 8 solve-dominated cells, against at most 0.80. 5 of 8 cells are slower than the 1.100 bound. The worker's start-up and transport cost 48–56 ms per call. | **Closed**; the worker is not on `main`. Measured at `2713875`; record `isolated-solvers.json`, SHA-256 `54936d98…`. |
+| S4 | [#310](https://github.com/yoch/symq/pull/310) | Stop rule **not met**. The geometric-mean gain is 3.57x for both policies, against 1.2x required. But `qcec-rd73-final-x-mutant` (0.90 ms) is above the 1.150 A/A bound: 1.260 with `whole`, 1.200 with `nearest`. No holdout run, as declared. | **Closed**; the line is closed. Measured at `cd2f7b5`; record `parity-encoding.json`, SHA-256 `9bea02d5…`. |
+| C2 | [#311](https://github.com/yoch/symq/pull/311) | No stop rule. All 46 verdicts agree, and every bundle is accepted and deterministic. Per-case median export/verify is 1.87–6.37x on the proved cases, and check/verify 0.841–1.74x. Every median call takes under 11 ms. | **Merged** (labs, opt-in, no default changed). |
+| Z1 | [#312](https://github.com/yoch/symq/pull/312) | Stop rule **not met**: median gain −1.7 %, against at least 5 %. `c2_181` is at 1.117, above the 1.100 bound. Results, node ids and misses are identical to the base. | **Closed**; #313 left this C change to this decision. Measured at `680e92b` against `4c7bb2e`; record `z1-rounds.tar.gz`, SHA-256 `ee27f957…`. |
+| Z2 | [#307](https://github.com/yoch/symq/pull/307) | **No limit recommended**; the lossless cache stays. Every limit leaves trials of the Cuccaro n12 pairs (identity order) undecided in 5 s. At 2^22 that is 3 of 15 trials of one pair, with peak RSS cut from about 800 to 125 MiB. With `order="auto"`, no cache grows beyond 2^18. Read once at `c42f9f3`, before #313 (`da45f56`) made the bounded cache keep its entries when it grows; not read on the current code. | **Merged** (harness and evidence; no engine code). |
+| P1 | [#308](https://github.com/yoch/symq/pull/308) | Rule **not met** on the single holdout run. The maximum regret is 2.619, against at least 6,979 for every baseline. The median regret is 1.392, above `zdd_auto`'s 1.314. The development run, which is informative, is not met either: 1.498 against `zdd_identity`'s 1.000. The 27 holdout pairs were timed once, SAT and ZDD baselines included: the holdout is consumed. | **Closed**; the policy is not on `main`. Measured at `653189c`; records `escalation-development.json` and `escalation-holdout.json`, SHA-256 `4bd76e8f…` and `a0414ae2…`. |
 
 In sum, C1 is the only lot that met its rule; M0 and C2 have no rule. R1, S2, S3, S4, Z1, Z2
-and P1 did not meet theirs, and each result is reported as negative. Merging or closing each PR,
-and any follow-up lot, are the maintainer's decisions. A follow-up would need its own rule
-declared before measuring, for example S4 restricted to smaller formulas.
+and P1 did not meet theirs, and each result is reported as negative. M0, C1, C2 and Z2 are
+merged; the six others are closed.
+
+Still open, each needing its own rule declared before measuring:
+- Z2 read again on the current bounded cache;
+- S4 restricted to smaller formulas;
+- a core-first, backward LRAT elaboration after C1.
 
 Related open issues: #44, #46, #48, #167, #193, #210. This plan adds no code, no dependency and
 nothing from a private project.
