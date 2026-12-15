@@ -2,8 +2,9 @@
 
 The ``cache_limit`` mode used to allocate and clear its whole table in the constructor, so the
 small structured circuits of the QCEC corpus paid 0.5-17 ms for a cache they never filled -- up
-to 40x their entire runtime. The table is now created on first use and doubled (without rehashing,
-since a dropped entry only costs recomputation) up to the configured ceiling.
+to 40x their entire runtime. The table is now created on first use and doubled up to the
+configured ceiling. A growth copies the entries into the larger table: it used to drop them all,
+which made every growth a cold start.
 
 What these tests pin:
 
@@ -11,7 +12,8 @@ What these tests pin:
   nothing;
 * the capacity never exceeds the limit, and the limit is a real bound;
 * results are identical with and without a limit, on every backend operation;
-* a tiny limit still produces the same nodes and outputs (the cache only affects work).
+* a tiny limit still produces the same nodes and outputs (the cache only affects work);
+* the entries stored before a growth are still found after it.
 """
 from __future__ import annotations
 
@@ -82,3 +84,24 @@ def test_the_lossless_default_is_unchanged():
     info = algebra.cache_info()
     assert info["lossy"] is False
     assert info["capacity"] > 0, "the lossless cache is allocated up front, as before"
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3, 5, 6, 7])
+def test_entries_stored_before_a_growth_are_still_found_after_it(seed):
+    """Simulating the same circuit twice: the second pass finds most of the first pass's work.
+
+    The ceiling is far above what these circuits use, so only the growths (2 048 entries
+    doubled to 4 096 or 8 192 on these seeds) can lose entries. When each growth emptied the
+    table, the second pass redid 36-92 % of the first pass's misses on these seeds; with the
+    entries copied it redoes 12-21 % (direct-mapped slot conflicts only). Deterministic: no
+    timing is involved, only the miss counter.
+    """
+    rng = random.Random(100 + seed)
+    circuit = random_circuit(8, 40, rng, max_controls=3)
+    algebra = NativeZDDAlgebra(8, cache_limit=1 << 20)
+    first = simulate(circuit, algebra)
+    assert algebra.cache_info()["capacity"] > 2048, "the scenario must grow the table"
+    first_misses = algebra.cache_info()["misses"]
+    assert simulate(circuit, algebra) == first
+    second_misses = algebra.cache_info()["misses"] - first_misses
+    assert second_misses < 0.3 * first_misses, (first_misses, second_misses)

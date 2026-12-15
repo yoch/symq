@@ -56,16 +56,32 @@ class Meter:
         self.deadline = min(time.perf_counter() + limits.max_seconds,
                             deadline if deadline is not None else math.inf)
         self.visits = 0
+        self._next_time_check = 1
 
-    def tick(self, count: int = 1) -> None:
-        self.visits += count
-        if self.visits > self.limits.max_visits:
-            raise ProofLimit('literal/token visit limit')
+    def check_time(self) -> None:
+        """Read the clock now. Every producer calls it once its result is built."""
         if time.perf_counter() >= self.deadline:
             raise ProofLimit('proof deadline')
 
+    def tick(self, count: int = 1) -> None:
+        """Count visits; read the clock on the first one and then every 256 visits.
+
+        The visit limit is checked on every call. A deadline that passes in between is seen at
+        the next read, so a tick is not a final clock read: see ``check_time``. Until that read,
+        an invalid step found after the deadline is reported as ``invalid`` rather than
+        ``inconclusive``; no positive result can escape, since every producer reads the clock
+        once its result is built.
+        """
+        self.visits += count
+        if self.visits > self.limits.max_visits:
+            raise ProofLimit('literal/token visit limit')
+        if self.visits >= self._next_time_check:
+            self.check_time()
+            self._next_time_check = self.visits + 256
+
     def text(self, value: str) -> None:
         self.tick()
+        self.check_time()
         if type(value) is not str:
             raise InvalidProof('exact ASCII string required')
         if len(value) > self.limits.max_bytes:
@@ -215,6 +231,7 @@ def check_lrat(cnf: str, proof: str, *, expected_cnf_sha256: str,
         result.update(status='verified_unsat', verified_unsat=True,
                       cnf_sha256=digest, lrat_sha256=hashlib.sha256(proof.encode('ascii')).hexdigest())
         meter.tick()
+        meter.check_time()
     except (InvalidProof, ProofLimit) as error:
         result.update(status='inconclusive' if isinstance(error, ProofLimit) else 'invalid',
                       verified_unsat=False, reason=str(error))
