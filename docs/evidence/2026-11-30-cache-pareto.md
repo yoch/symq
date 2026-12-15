@@ -193,3 +193,10 @@ That choice belongs to the maintainer.
 - **Measured call:** only `simulate` and comparison of the two diagrams on `zdd-native`. Other
   engines and workloads were not measured.
 - **Grid:** only the four declared limits.
+- **Bounded cache changed since (note of 2026-12-15).** The rule was read once, at commit
+  `c42f9f3`, on the bounded cache as it was then. In that version, growing the table dropped
+  every entry. [#313](https://github.com/yoch/symq/pull/313) (`da45f56`) now copies the entries
+  into the grown table. That changes the work and misses of every bounded arm, and the lossless
+  baseline does not change. The 2^22 arm failed on 3 censored trials of one pair near the
+  budget, so its verdict could differ on the current code. The rule has not been read on it.
+  Reading it there is a new measurement, to be declared before it is run; it remains open.
