@@ -161,7 +161,12 @@ class ZDDAlgebra(Algebra[int]):
         The alternative recurrence with two recursive products,
         P0Q0 + v((P0 + P1)(Q0 + Q1) + P0Q0), builds the larger cofactor sums and allocated
         238 615 nodes instead of 1 436 on ``rd84_313`` (reversed order). Its high part alone,
-        v((P0 + P1)(Q0 + Q1) + P0Q0), is not the product: it drops P0Q0."""
+        v((P0 + P1)(Q0 + Q1) + P0Q0), is not the product: it drops P0Q0.
+
+        When only P depends on v (Q0 = Q, Q1 = 0) this reduces to P0Q + v(P1Q), and
+        symmetrically: two products instead of four, the two dropped ones being products by 0.
+        Those returned 0 before any cache lookup or tick, so nodes, caches and ticks are the
+        same as with the four-product form."""
         if left == 0 or right == 0:
             return 0
         if left == 1:
@@ -176,13 +181,23 @@ class ZDDAlgebra(Algebra[int]):
             return cached
         self._tick()
         var, lo, hi = self._var, self._lo, self._hi
-        v = min(var[left], var[right])
-        l0, l1 = (lo[left], hi[left]) if var[left] == v else (left, 0)
-        r0, r1 = (lo[right], hi[right]) if var[right] == v else (right, 0)
-        low = self.multiply(l0, r0)
-        high = self._xor(
-            self._xor(self.multiply(l0, r1), self.multiply(l1, r0)), self.multiply(l1, r1)
-        )
+        vl, vr = var[left], var[right]
+        if vl == vr:
+            v = vl
+            l0, l1 = lo[left], hi[left]
+            r0, r1 = lo[right], hi[right]
+            low = self.multiply(l0, r0)
+            high = self._xor(
+                self._xor(self.multiply(l0, r1), self.multiply(l1, r0)), self.multiply(l1, r1)
+            )
+        elif vl < vr:
+            v = vl
+            low = self.multiply(lo[left], right)
+            high = self.multiply(hi[left], right)
+        else:
+            v = vr
+            low = self.multiply(left, lo[right])
+            high = self.multiply(left, hi[right])
         return self._remember(self._mul_cache, key, self._mk(v, low, high))
 
     def product(self, factors: Sequence[int]) -> int:
