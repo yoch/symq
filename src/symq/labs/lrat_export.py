@@ -500,6 +500,7 @@ def _elaborate_watched(cnf: str, drup: list[str], meter: kernel.Meter,
     proof, emitted = _render(len(initial), steps, trim, meter)
     report.update(forward_steps=len(steps), emitted_steps=emitted)
     meter.tick()
+    meter.check_time()
     return proof, report
 
 
