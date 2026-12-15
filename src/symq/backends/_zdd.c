@@ -2704,9 +2704,7 @@ static PyObject *manager_simulate_hmr(Manager *m, PyObject *args)
     for (Py_ssize_t i = 0; i < ops.size && status == 0; i++) {
         uint32_t op = ops.data[i], start = offsets.data[i], stop = offsets.data[i + 1];
         uint32_t value = 0, factor = 1, target = indices.data[stop - 1];
-        /* As in ``simulate``: once per operation for a short program, every 64 otherwise. The
-         * recursions of a long operation still check through ``tick``. */
-        if ((ops.size <= 64 || ((i + 1) & 63) == 0) && check_time(m) < 0) { status = -1; break; }
+        if (check_time(m) < 0) { status = -1; break; }
         if (op == 2) {
             value = state.data[target];
             coefficients[events++] = value;
