@@ -148,6 +148,7 @@ def emit_lean(cnf: str, proof: str, *, expected_cnf_sha256: str,
                       variables=variables, input_clauses=len(clauses), steps=len(steps),
                       theorem_name='SymQPortable.claim', source_semantics_formally_verified=False)
         meter.tick()
+        meter.check_time()
     except (syntax.InvalidProof, syntax.ProofLimit) as error:
         result = {'status': 'inconclusive' if isinstance(error, syntax.ProofLimit) else 'invalid',
                   'verified_unsat': False, 'lean_source': None, 'reason': str(error)}
