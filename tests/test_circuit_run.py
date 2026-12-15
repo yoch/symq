@@ -2,7 +2,8 @@
 
 The loop no longer unpacks ``*controls, target`` nor calls ``all``; the reference below is the
 former body, kept literally. Gates of one to seven qubits, repeated controls on other gates and
-the ``check`` path are all covered; with ``check`` the callback must run once per gate.
+the ``check`` path are all covered; with ``check`` the callback must run once per gate during
+validation and once per gate during the run.
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ def test_run_matches_the_former_loop_on_every_input(seed):
         assert circuit.run(value) == expected
         calls.clear()
         assert circuit.run(value, check=lambda: calls.append(None)) == expected
-        assert len(calls) >= len(circuit.gates)
+        assert len(calls) == 2 * len(circuit.gates), "once per gate in validate, once in the run"
 
 
 def test_every_arity_fires_only_when_all_controls_are_one():

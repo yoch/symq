@@ -67,7 +67,10 @@ class Meter:
         """Count visits; read the clock on the first one and then every 256 visits.
 
         The visit limit is checked on every call. A deadline that passes in between is seen at
-        the next read, so a tick is not a final clock read: see ``check_time``.
+        the next read, so a tick is not a final clock read: see ``check_time``. Until that read,
+        an invalid step found after the deadline is reported as ``invalid`` rather than
+        ``inconclusive``; no positive result can escape, since every producer reads the clock
+        once its result is built.
         """
         self.visits += count
         if self.visits > self.limits.max_visits:

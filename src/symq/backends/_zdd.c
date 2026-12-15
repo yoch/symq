@@ -559,7 +559,8 @@ static int cache_grow(Manager *m)
     CacheEntry *table;
 
     /* Only the lossless path calls this. Lossy growth (see cache_put) copies its entries
-     * direct-mapped, without probing: a slot collision there only drops an entry. */
+     * direct-mapped, without probing; doubling a power of two maps no two entries to one slot,
+     * so the copy loses none (later stores still overwrite, as in any direct-mapped table). */
     if (m->cache_capacity >= TABLE_CAPACITY_LIMIT) {
         return record_limit_count(m, "cache entries", (int64_t)TABLE_CAPACITY_LIMIT,
                                   (int64_t)m->cache_used + 1, 0);
@@ -665,7 +666,10 @@ static inline int cache_put(Manager *m, uint32_t op, uint32_t a, uint32_t b, uin
          * ``s`` + old capacity and no two entries meet: all survive the growth instead of being
          * dropped with the old table. Results never depend on it either way: a
          * dropped entry is recomputed to the same hash-consed node. Since ``cache_used`` is no
-         * longer reset, the table reaches ``cache_wanted`` sooner than when growth emptied it. */
+         * longer reset, the table reaches ``cache_wanted`` sooner than when growth emptied it.
+         * Like the ``memset`` of the new table, the copy is O(old capacity) and reads no clock:
+         * with a very large ``cache_limit`` one growth can run past the deadline by its own
+         * duration before the next ``tick`` sees it. */
         if (entry->value == NODE_NONE) {
             m->cache_used++;
         }
@@ -853,10 +857,11 @@ static int product_rec(Manager *m, uint32_t left, uint32_t right, uint32_t *out)
 
 /* --------------------------------------------------------- construction */
 
-/* ``terms`` holds ``count`` distinct masks and is reordered and rewritten in place: each level
- * partitions it (terms without the level's bit first) and clears that bit in the others, so the
- * two cofactors are contiguous slices and no level allocates. The caller owns the buffer and must
- * not read it afterwards. The result depends only on the set of masks, not on their order. */
+/* ``terms`` holds ``count`` distinct masks and is reordered in place: each level partitions it
+ * (terms without the level's bit first), so the two cofactors are contiguous slices and no level
+ * allocates. The level's bit is left set in the high slice: no deeper level reads it, and a leaf
+ * is 1 whatever bits remain. The caller owns the buffer and must not read it afterwards. The
+ * result depends only on the set of masks, not on their order. */
 static int build_rec(Manager *m, uint64_t *terms, uint32_t count, uint32_t level,
                      uint32_t *out)
 {
@@ -882,9 +887,6 @@ static int build_rec(Manager *m, uint64_t *terms, uint32_t count, uint32_t level
     }
     if (lo_end == count) {
         return build_rec(m, terms, count, level + 1, out);
-    }
-    for (uint32_t i = lo_end; i < count; i++) {
-        terms[i] ^= bit;
     }
     if (lo_end == 0) {
         if (build_rec(m, terms, count, level + 1, &hi) < 0) {
