@@ -10,12 +10,44 @@ that applies from the first release is the [stability policy](docs/stability.md)
 
 Nothing changes yet for a user of the classical core (`symq`, `symq.sat` and the commands
 `check`, `anf`, `doctor`): no interface, option or verdict changes, and the
-[stability policy](docs/stability.md) is unchanged. The entries below rework internal loops of
-the ZDD engines, of the circuit simulator and of the LRAT laboratory; the ZDD nodes they build
-are unchanged. None of this is a performance claim.
+[stability policy](docs/stability.md) is unchanged. The ZDD engines and the circuit simulator
+rework internal loops; the ZDD nodes they build are unchanged.
+
+For a user of the research and experimental modules (no API promise):
+
+- **A new default DRUP-to-LRAT elaborator.** `symq.labs.lrat_export` propagates with watched
+  literals and keeps only the lemmas the empty clause needs, so the LRAT text of
+  `elaborate_drup` and `prove_cnf` differs from 0.4.0; `method="scan"` gives the previous text.
+  The trusted checker `symq.labs.lrat_rup` still checks every proof `prove_cnf` reports.
+- **Portable proofs for the streaming Kraus SAT route.** `symq.labs.stream_proof_bundle` exports
+  LRAT proofs of the UNSAT answers of `anchored_stream.verify_stream(backend="sat")`, and checks
+  them without a SAT solver.
+
+The repository also gains a performance roadmap, frozen benchmark families and the records of
+their measurements. None of this is a performance claim.
+
+### Added
+
+- `symq.labs.stream_proof_bundle`: `export_stream_proof` (an untrusted producer),
+  `check_stream_proof`, which rebuilds every query and checks every proof with
+  `lrat_rup.check_lrat`, and `describe_stream_obligation`. `verify_stream` is unchanged (#311).
+- `symq.labs.lrat_export.elaborate_drup_report`, and the `method` (`'watched'` or `'scan'`) and
+  `trim` options of `elaborate_drup`; `prove_cnf` takes `method` (#305).
+- `docs/plans/2026-11-29-performance-roadmap.md`: the performance lots, the stop rule declared
+  for each before it was measured, and the decision on each (#302).
+- Benchmarks, each with its tests and a recorded run under `docs/evidence/`:
+  `benchmarks/perf_families.py`, whose manifest freezes 36 development and 27 holdout pairs, and
+  `benchmarks/stage_profile.py` (#303); `benchmarks/lrat_elaboration.py` (#305);
+  `benchmarks/cache_pareto.py`, measured before the bounded-cache change of #313 (#307);
+  `benchmarks/stream_proofs.py` (#311).
 
 ### Changed
 
+- `symq.labs.lrat_export.elaborate_drup` and `prove_cnf` use the watched elaborator by default,
+  with `trim=True`: deletions of the solver's trace apply to its search database only, the
+  emitted LRAT stays addition-only, and the kept lemmas are renumbered contiguously. It accepts
+  and refuses the same traces as `method="scan"`, which reproduces the previous output byte for
+  byte (#305).
 - The pure-Python ZDD product (`symq.backends.zdd`) recurses on one operand only when the top
   variables of the two operands differ, and the native core builds a diagram from terms by
   partitioning them in place rather than into new arrays at each level. The nodes built are
