@@ -63,8 +63,25 @@ def _elaborate(limits):
     return True
 
 
-@pytest.mark.parametrize('run', [_check, _emit, _elaborate], ids=['check_lrat', 'emit_lean',
-                                                                 'elaborate_drup'])
+def _elaborate_scan(limits):
+    try:
+        producer.elaborate_drup(CNF, list(DRUP), limits=limits, method='scan')
+    except kernel.ProofLimit:
+        return False
+    return True
+
+
+def _elaborate_report(limits):
+    try:
+        producer.elaborate_drup_report(CNF, list(DRUP), limits=limits, trim=False)
+    except kernel.ProofLimit:
+        return False
+    return True
+
+
+@pytest.mark.parametrize('run', [_check, _emit, _elaborate, _elaborate_scan, _elaborate_report],
+                         ids=['check_lrat', 'emit_lean', 'elaborate_drup', 'elaborate_drup[scan]',
+                              'elaborate_drup_report[untrimmed]'])
 def test_a_deadline_passing_during_the_work_is_always_seen(visit_clock, run):
     total, positive = _visits_and_result(visit_clock, run, 10.0 ** 9)
     assert positive and total > 3
