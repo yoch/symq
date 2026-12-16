@@ -126,7 +126,7 @@ jobs:
       - id: sdist
         timeout-minutes: 5
         run: echo "path=$(ls dist/symq-*.tar.gz)" >> "$GITHUB_OUTPUT"
-      - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
         timeout-minutes: 50
         with:
           package-dir: ${{ steps.sdist.outputs.path }}
